@@ -6,3 +6,14 @@ __pycache__/
 venv/
 node_modules/
 .DS_Store
+
+# Build y herramientas (Maven, IDEs)
+target/
+HELP.md
+.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+
+# Reglas personales de trabajo con el agente (no son parte de la entrega)
+CLAUDE.local.md

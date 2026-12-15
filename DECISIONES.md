@@ -98,7 +98,7 @@ El enunciado hace dos preguntas distintas, así que cada factura tiene un estado
 **D18. Excel de 5 hojas, pensado para que lo lea alguien no técnico.**
 Resumen · Por proveedor · Facturas · Pagos del banco · Para revisar. Detalle en `docs/04-ARQUITECTURA.md` § El Excel.
 - **"Por proveedor" responde la pregunta 2** ("qué se les pagó y qué queda pendiente") y **"Facturas" responde la pregunta 1**.
-- "Por proveedor" es una **cuenta corriente** que se lee de izquierda a derecha, con signos en los encabezados: **(+)** suma, **(−)** resta, **(=)** resultado. La cuenta se explica sola: lo que debíamos + lo que nos facturó − lo que pagamos − retenciones = lo que debemos.
+- "Por proveedor" es una **cuenta corriente** que se lee de izquierda a derecha: Deuda de octubre · Facturado en noviembre · Pagado en noviembre · Retenciones · **Deuda al 30/11** · Pagado en diciembre · **Deuda al 31/12**. Encabezados en palabras simples. Se probaron signos (+/−/=) y "Más/Menos", y se descartaron porque se leían raro.
 - Se incluyen los **saldos de octubre** porque en noviembre se pagaron deudas de octubre. Sin ellos, esos pagos aparecerían como "pagos sin factura".
 - Se muestra **diciembre** porque el extracto lo trae: el contador sabe qué deuda del 30/11 ya se pagó y no la paga dos veces. La deuda final se informa "al 31/12" (no "actual"), porque el banco llega solo hasta esa fecha.
 - **Legibilidad**: palabras simples, color solo en los estados, pocas columnas. Menos es más.
@@ -154,7 +154,7 @@ Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe c
   - Se cuestionó para qué sirve un `SKILL.md` en una skill que es código. Eso llevó a definirlo como contrato y a agregar un test que lo controle (D10).
   - Se detectó que un único estado por factura no alcanzaba para las dos preguntas del enunciado (D13).
   - La hoja "Por proveedor" surgió de releer la pregunta 2 ("qué se pagó **a cada proveedor**") (D18).
-  - Al revisar el Excel propuesto, el desarrollador señaló que "pagado 12 millones con facturado 9 millones" confundía. Eso llevó a la cuenta corriente con signos (D18).
+  - Al revisar el Excel propuesto, el desarrollador señaló que "pagado 12 millones con facturado 9 millones" confundía. Eso llevó a la cuenta corriente leída de izquierda a derecha. También rechazó los signos y el "Más/Menos" en los encabezados por poco claros (D18).
   - Se pidió "menos es más": se bajó de 8 a 5 hojas (D18).
   - Se pidió revisar que el repo no tuviera contenido malicioso antes de trabajar (D24).
 - **Errores de la IA que se corrigieron:** la IA afirmó que las 32 facturas pendientes de octubre "se pagaron en noviembre" (falso: es lo que hay que averiguar). También dijo que la columna Saldo venía vacía, cuando en realidad es una fórmula sin valor guardado. Por eso cada afirmación sobre los datos se verifica con un script antes de documentarla.

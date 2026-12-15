@@ -83,13 +83,13 @@ Arriba, 3 líneas de "Cómo leer este Excel". Debajo:
 | **Casos para revisar** | **N** → hoja "Para revisar" |
 
 ### Hoja 2: Por proveedor (responde la pregunta 2)
-Es la **cuenta corriente del proveedor**: se lee de izquierda a derecha como una cuenta. Los signos del encabezado dicen si la columna **suma (+)**, **resta (−)** o es **el resultado (=)**.
+Es la **cuenta corriente del proveedor**: se lee de izquierda a derecha. Nombres de columna en palabras simples, sin símbolos.
 
-| Proveedor | (+) Le debíamos de octubre | (+) Nos facturó en noviembre | (−) Le pagamos en noviembre | (−) Retenciones | **(=) Le debemos al 30/11** | (−) Le pagamos en diciembre | **(=) Le debemos al 31/12** |
+| Proveedor | Deuda de octubre | Facturado en noviembre | Pagado en noviembre | Retenciones | **Deuda al 30/11** | Pagado en diciembre | **Deuda al 31/12** |
 |---|---|---|---|---|---|---|---|
 | Ferretería Ind. Rosario | 5.627.302,00 | 9.974.772,51 | 12.829.684,06 | 40.842,53 | **2.731.547,92** | 2.731.547,92 | **0,00** |
 
-(Ejemplo calculado a mano con los datos reales.)
+Cuenta: Deuda de octubre + Facturado − Pagado − Retenciones = Deuda al 30/11. (Ejemplo calculado a mano con los datos reales.)
 
 ### Hoja 3: Facturas (responde la pregunta 1, con el detalle de pago)
 Una fila por factura: noviembre + saldos de octubre + comprobantes que no están en el libro.

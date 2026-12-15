@@ -1,17 +1,6 @@
 # 02: Reglas
 
-## A. Reglas de trabajo (con Sebas)
-
-| Regla | Detalle |
-|---|---|
-| Sebas decide | El agente propone opciones con una recomendación y su porqué. La decisión es de Sebas. |
-| Permiso antes de tocar archivos | Crear, modificar o borrar: siempre con OK previo. |
-| Paso a paso | Una actividad por vez. Al cerrarla se actualiza su ficha y el tablero. |
-| Explicar lo que se nombra | Término nuevo = qué es + ejemplo concreto. Si es contable, va al glosario. |
-| Veredicto primero | Al corregir algo de Sebas, arrancar por "está bien", "bien con detalles" o "tiene un error". |
-| Honestidad | Si algo no está verificado, se dice. Nunca presentar una suposición como un hecho. |
-
-## B. Reglas de datos
+## A. Reglas de datos
 
 | Regla | Detalle |
 |---|---|
@@ -19,9 +8,9 @@
 | No inventar | Si falta un dato, el sistema lo marca como faltante. Nunca lo rellena. |
 | `data/` es de solo lectura | El programa nunca modifica las entradas. |
 | Montos con `BigDecimal` | Nunca `double` para dinero: `0.1 + 0.2` en `double` da `0.30000000000000004`. |
-| Comparar montos con tolerancia explícita | La tolerancia es configurable y está documentada (ver P2 en `00-LEEME.md`). |
+| Comparar montos con tolerancia explícita | La tolerancia es configurable y está documentada (D21). |
 
-## C. Reglas de código (buenas prácticas)
+## B. Reglas de código (buenas prácticas)
 
 0. **Toda regla de conciliación tiene su ID** de `06-REGLAS-DE-CONCILIACION.md`, y ese ID aparece en el código (`// Regla R05`), en el nombre del test y en el Detalle del Excel (D19).
 1. **Cada skill implementa `Skill<E, S>`**, hace **una sola cosa** y tiene **su test JUnit**.
@@ -35,7 +24,7 @@
 9. **Nombres en español** para el dominio (`Factura`, `MovimientoBanco`, `Retencion`), porque el negocio y el contador hablan en español.
 10. **Commits chicos y descriptivos**, uno por paso lógico.
 
-## D. Reglas para el Excel (lo lee un contador, no un programador)
+## C. Reglas para el Excel (lo lee un contador, no un programador)
 
 1. **Menos es más**: 5 hojas, pocas columnas, nada redundante.
 2. **Palabras simples.** "Le debemos", no "saldo acreedor". Sin términos técnicos ni de sistemas.
@@ -44,7 +33,7 @@
 5. Encabezados fijos, filtros, montos en formato argentino.
 6. Los textos que vienen de los datos se escriben como texto, nunca como fórmula (D24).
 
-## E. Reglas para la IA dentro de la solución
+## D. Reglas para la IA dentro de la solución
 
 - Solo se usa para **leer** comprobantes sin texto (D04, D11). **Nunca calcula ni concilia.**
 - Su respuesta es **estructurada** (JSON con campos fijos) y **el código la valida**: neto + IVA = total, dígito verificador del CUIT, coincidencia con el libro.

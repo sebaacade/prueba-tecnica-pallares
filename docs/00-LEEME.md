@@ -16,7 +16,7 @@
 
 - **Fecha:** 2026-12-15. **Plazo de entrega:** hoy, antes de las 24:00.
 - **Hecho:** A01 (relevamiento de datos) y A02 (diseño y documentación). Revisión de seguridad del repo: limpio.
-- **Siguiente:** A03, el esqueleto del proyecto.
+- **Siguiente:** A04, skill leer-libro. (A03 hecha: el proyecto compila y los tests pasan.)
 
 ## Preguntas abiertas
 

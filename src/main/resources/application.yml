@@ -1,0 +1,19 @@
+# Configuración de la conciliación.
+# Todo lo que puede cambiar entre corridas vive acá, no en el código (docs/02-REGLAS.md § C.5).
+
+spring:
+  main:
+    web-application-type: none   # proceso batch: corre, genera el Excel y termina (D14)
+    banner-mode: off
+
+conciliacion:
+  # Carpeta con los datos de entrada. Se puede cambiar al correr con: --datos=/ruta/a/carpeta (D15)
+  carpeta-datos: ${datos:data}
+  # Carpeta donde se escribe el Excel
+  carpeta-salida: ${salida:salida}
+  # Diferencias menores a este importe se consideran redondeo (D21, regla R10)
+  tolerancia: 1.00
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss} %-5level %msg%n"

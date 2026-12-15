@@ -7,4 +7,4 @@
 - [ ] DECISIONES.md completo: cómo correr, decisiones y uso de IA.
 - [ ] Ninguna key en el repo (revisar el historial con `git log -p | grep -i key`).
 - [ ] Probar desde un clon limpio con el comando único.
-- [ ] Mail a estudiopallaresyasociados@gmail.com con el link (lo envía Sebas).
+- [ ] Mail a estudiopallaresyasociados@gmail.com con el link.
