@@ -14,7 +14,7 @@
 | A07 | [Skill leer-comprobantes (PDF con texto)](A07-skill-leer-comprobantes.md) | ⬜ | A03 |
 | A08 | [Skill leer-comprobante-escaneado (IA)](A08-skill-leer-comprobante-escaneado.md) | ⬜ | A07 |
 | A09 | [Skill conciliar-compras](A09-skill-conciliar-compras.md) | ⬜ | A04, A07, A08 |
-| A10 | [Skill conciliar-pagos](A10-skill-conciliar-pagos.md) | ⬜ | A04, A05, A06 |
+| A10 | [Skill conciliar-pagos](A10-skill-conciliar-pagos.md) | ✅ | A04, A05, A06 |
 | A11 | [Skill generar-excel](A11-skill-generar-excel.md) | ⬜ | A09, A10 |
 | A12 | [Orquestador y comando único](A12-orquestador-comando.md) | ⬜ | A04 a A11 |
 | A13 | [Entrega](A13-entrega.md) | ⬜ | A12 |

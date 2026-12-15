@@ -129,6 +129,15 @@ El dígito verificador (último dígito del CUIT, calculado con los otros 10) es
 - *Decisión:* un CUIT es correcto si existe en el padrón de proveedores (R17).
 - *Con datos reales:* se agregaría el control del dígito verificador.
 
+**D26. Pago de menos vs. pago parcial: umbral del 1 %.**
+Si un pago no llega al total de la factura, hay dos lecturas posibles: un **pago parcial** (se paga el resto después, como Distrib. Eléctrica, 50 %) o un **error / descuento no documentado** (Serv. Informáticos: faltan $100 de $1.063.020,91).
+- *Decisión:* si lo que falta es menos del 1 % de la factura → 🔴 "se pagó de menos" a revisar (R10). Si es más → 🟠 pago parcial con saldo (R09).
+- *Por qué:* nadie paga una cuota del 99,99 %; una diferencia chica es casi siempre un error o un descuento que necesita nota de crédito.
+
+**D27. Movimientos sin explicación (P6): se informan, no se fuerzan.**
+4 débitos a proveedores no coinciden con ninguna factura: CUIT 30628599205 (17/11, $696.406, no está en el padrón), cheque 18022617 (04/12, $258.676), Envases Litoral (09/12, $1.075.062,59) y Telecomunicaciones Pampa (16/12, $409.623,71). Se probaron todas las combinaciones de facturas, notas de crédito y retenciones del proveedor, y ninguna da el importe.
+- *Decisión:* van a "Para revisar" como "Pago sin factura" (R25) con las facturas pendientes del proveedor como pista. Sí se descuentan de la cuenta corriente, porque la plata salió.
+
 **D24. La salida se protege contra inyección de fórmulas.**
 Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe como texto en el Excel y no como fórmula.
 - *Por qué:* buena práctica de seguridad: un concepto bancario o un nombre manipulado podría ejecutarse como fórmula al abrir el Excel. Los datos actuales se revisaron y están limpios (sin macros, sin JavaScript en los PDF, sin hooks de git).

@@ -1,4 +1,4 @@
-# A10: Skill conciliar-pagos (pregunta 2) ⬜
+# A10: Skill conciliar-pagos (pregunta 2) ✅
 
 **Objetivo:** pregunta 2. Aplicar R03, R05 a R15 y R24 a R26 de `../06-REGLAS-DE-CONCILIACION.md`, en las dos direcciones (R01), y asignar el estado "¿Está pagada?" a cada factura de noviembre y cada saldo de octubre.
 
@@ -21,3 +21,5 @@
 **Tests:** uno por caso C01 a C23.
 
 **Terminada cuando:** tests verdes + `skills/conciliar-pagos/SKILL.md`.
+
+**Resultado (2026-12-15):** `ConciliarPagosSkill` + `MotorDePagos` + `Padron`. De 87 movimientos: 79 asignados a facturas (incluye 2 cheques por monto exacto y 2 pagos en USD), 2 que no cuentan (transferencia rechazada y su devolución), 1 duplicado y 4 sin factura (P6, D27). La cuenta corriente de Ferretería da exacto la verificada a mano. Umbral pago de menos / parcial: D26.
