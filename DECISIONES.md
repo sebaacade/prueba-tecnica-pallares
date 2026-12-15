@@ -2,12 +2,161 @@
 
 ## Cómo correrlo
 
-<!-- Requisitos, instalación y el comando para ejecutar la solución. -->
+> **En construcción.** Se completa en la actividad A12, cuando exista el comando final.
+
+Previsto:
+
+```bash
+# Requisito: Java 21 o superior. Maven no hace falta (se usa el wrapper incluido).
+# Opcional: export ANTHROPIC_API_KEY=...   (sin key, los escaneos quedan para revisión manual)
+./mvnw spring-boot:run
+# Otra carpeta de datos:
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--datos=/ruta/a/datos
+```
+
+El resultado queda en `salida/`.
 
 ## Decisiones
 
-<!-- Estructura y extensión libres. -->
+Cada decisión tiene un ID para poder referenciarla desde el código y la documentación.
+Formato: **qué** se decidió · **por qué** · **qué se descartó**.
+
+### Datos
+
+**D01. Los datos se tratan como reales.**
+Aunque son ficticios, la solución se diseña como si fueran datos contables reales de un cliente.
+- *Por qué:* es lo que pasaría en producción. Condiciona qué se manda a servicios externos (ver D11) y obliga a no inventar valores faltantes.
+
+**D06. Diciembre se usa solo para seguir facturas de noviembre (y saldos de octubre).**
+El extracto trae noviembre y diciembre. Los pagos de diciembre no cambian el estado al cierre: una factura pagada el 01/12 figura como "Pendiente al 30/11, pagada el 01/12".
+- *Por qué:* el cierre es al 30/11, pero el contador necesita saber qué ya se resolvió después.
+
+**D15. La carpeta de datos es un parámetro** (por defecto `data/`).
+- *Por qué:* el mismo programa sirve para cualquier mes, y no hay rutas fijas en el código.
+
+### Tecnología
+
+**D02. Java.**
+- *Por qué:* es el stack principal de quien desarrolla y la tiene que poder defender.
+- *Descartado:* Python (más librerías de datos, pero no es el stack propio).
+
+**D03. Spring Boot.**
+- *Por qué:* da inyección de dependencias (las skills se conectan solas al orquestador y en los tests se reemplazan por mocks), configuración externa (`application.yml`) y un arranque estándar con un solo comando.
+
+**D07. Una aplicación propia, sin herramientas visuales de flujos (n8n o similares).**
+- *Por qué:* en Java se puede testear con JUnit, versionar y correr con un comando. Con n8n habría que levantar Docker e importar el flujo, y no es el stack propio.
+
+### Arquitectura
+
+**D08. Orquestador determinístico** (código, no IA).
+El orquestador llama a las skills siempre en el mismo orden.
+- *Por qué:* (1) **reproducibilidad**: con los mismos datos sale siempre el mismo Excel, y un cierre contable no puede dar distinto en cada corrida; (2) **costo**: no se gastan tokens en decidir un orden que ya se conoce.
+- *Descartado:* un orquestador LLM que elige qué skill llamar. Es más "agéntico", pero es impredecible y caro para un flujo fijo.
+
+**D09. Skill = clase Java con un contrato común.**
+Todas implementan `Skill<E, S>` con un único método `S ejecutar(E entrada)`, son `@Component` y el orquestador las recibe por inyección.
+- *Por qué:* cada skill hace una cosa, se testea sola y se puede reemplazar sin tocar el resto.
+- *Aclaración:* "skill" también se usa para archivos `SKILL.md` que una IA lee y ejecuta. Lo interpretamos como componente de código porque los cálculos contables tienen que ser exactos (D04). D10 cubre la otra interpretación.
+
+**D10. Cada skill tiene su `skills/<nombre>/SKILL.md`, controlado por un test.**
+- En las skills de código, el `SKILL.md` es el **contrato**: qué recibe, qué devuelve y qué reglas aplica.
+- En la skill de IA (`leer-comprobante-escaneado`), el `SKILL.md` es además **el prompt** que se le envía al modelo.
+- Un test JUnit (`SkillsDocumentadasTest`) **falla si alguna skill no tiene su `SKILL.md`**.
+- *Por qué:* las skills quedan visibles y entendibles sin leer código, para personas y para agentes.
+- *Riesgo y mitigación:* que el `.md` y el código se desincronicen. Se mitiga porque el `.md` describe el *qué* (que cambia poco) y no el *cómo*, con el test, y con la regla de actualizarlo en el mismo commit.
+- *Descartado:* un único `docs/SKILLS.md`, porque hace menos visibles las skills.
+
+### IA dentro de la solución
+
+**D04. La IA solo lee documentos. Los cruces, montos, retenciones y cotizaciones los calcula el código.**
+- *Por qué:* lo contable tiene que ser exacto, explicable y testeable. Un LLM puede equivocarse en una suma sin avisar.
+
+**D05. La API key va por variable de entorno (`ANTHROPIC_API_KEY`), y la solución anda sin ella.**
+Sin key, los comprobantes que necesitan IA quedan como "revisión manual". Todo lo demás funciona igual.
+- *Por qué:* no se suben credenciales (regla del enunciado), y el evaluador puede correrlo sin cuenta.
+
+**D11. Los 7 comprobantes sin texto (6 escaneos + 1 foto) se leen con IA con visión (Claude).**
+- El modelo devuelve un JSON con campos fijos, y **el código lo valida**: neto + IVA = total, dígito verificador del CUIT, coincidencia con el libro. Si algo no cierra → "A revisar", nunca se acepta a ciegas.
+- Solo se envían esos 7 archivos (los otros 58 se leen localmente con PDFBox) y solo si hay key (D05).
+- *Por qué:* la foto está torcida; un OCR común confunde dígitos, y en contabilidad un dígito mal es una conciliación mal. El costo son centavos.
+- *Descartado:* OCR local (Tesseract): gratis y sin enviar datos afuera, pero menos preciso y requiere instalar un programa aparte, lo que complica el "un solo comando". También se descartó dejarlos sin leer (7 de 66 sin conciliar).
+- *Consideración de datos (D01):* es el único punto donde datos salen del equipo. Queda acotado y documentado.
+
+### Resultado para el contador
+
+**D12. El sistema resuelve lo seguro y explica lo dudoso; nunca adivina.**
+Los casos dudosos van a la hoja "Para revisar" con una **sugerencia** del sistema. El contador elige en una lista desplegable (Aceptar / Rechazar / Corregir) y deja un comentario.
+- *Por qué:* automatizar no es sacar al contador del medio. Es ahorrarle el 90 % del trabajo y señalarle con precisión el 10 % que necesita su criterio.
+
+**D13. Dos estados por factura: "¿Coincide con el comprobante?" y "¿Está pagada?".**
+El enunciado hace dos preguntas distintas, así que cada factura tiene un estado para cada una, en la misma fila. Valores posibles en `docs/04-ARQUITECTURA.md` § Estados.
+- *Por qué una sola fila con los dos:* el contador ve todo de una factura en un lugar. Separarlas en dos hojas lo obligaría a buscar la misma factura dos veces.
+
+**D14. Proceso batch sin frontend: el Excel es la interfaz.**
+- *Por qué:* el enunciado pide un comando y un Excel; un frontend agrega riesgo sin sumar a lo que se evalúa.
+
+**D18. Excel de 5 hojas, pensado para que lo lea alguien no técnico.**
+Resumen · Por proveedor · Facturas · Pagos del banco · Para revisar. Detalle en `docs/04-ARQUITECTURA.md` § El Excel.
+- **"Por proveedor" responde la pregunta 2** ("qué se les pagó y qué queda pendiente") y **"Facturas" responde la pregunta 1**.
+- "Por proveedor" es una **cuenta corriente** que se lee de izquierda a derecha, con signos en los encabezados: **(+)** suma, **(−)** resta, **(=)** resultado. La cuenta se explica sola: lo que debíamos + lo que nos facturó − lo que pagamos − retenciones = lo que debemos.
+- Se incluyen los **saldos de octubre** porque en noviembre se pagaron deudas de octubre. Sin ellos, esos pagos aparecerían como "pagos sin factura".
+- Se muestra **diciembre** porque el extracto lo trae: el contador sabe qué deuda del 30/11 ya se pagó y no la paga dos veces. La deuda final se informa "al 31/12" (no "actual"), porque el banco llega solo hasta esa fecha.
+- **Legibilidad**: palabras simples, color solo en los estados, pocas columnas. Menos es más.
+- *Descartado:* 8 hojas (había hojas separadas para octubre, movimientos sin factura y una de instrucciones). Se fusionaron: eran más cosas para leer y no más información.
+
+**D19. Catálogo de reglas con ID y trazabilidad de punta a punta.**
+Las reglas de conciliación están en `docs/06-REGLAS-DE-CONCILIACION.md` (R00 a R99). Cada ID aparece en el documento, en el código, en el test y **en la explicación de cada fila del Excel**.
+- *Por qué:* el contador ve *por qué* el sistema concluye algo; el evaluador puede seguir cualquier fila hasta su regla, su código y su test; un agente sabe qué tocar cuando algo cambia.
+- Incluye la **regla de doble dirección (R01)**: libro → comprobante y comprobante → libro; factura → banco y banco → factura. Así aparecen las compras sin registrar y los pagos sin factura.
+- Incluye la **red de seguridad (R99)**: lo que no se reconoce con certeza va a revisión. Por eso no hace falta prever todos los casos posibles.
+
+**D20. Arquitectura en capas adaptada a un proceso batch.**
+Modelo · Lectura · Conciliación · Salida · Orquestador. El orquestador organiza el flujo; las capas, el código.
+- *Por qué:* las skills de conciliación no saben de archivos. Si mañana los datos llegan por API, solo cambian las skills `leer-*`.
+- *Descartado:* controller/service/repository, porque no hay web ni base de datos.
+
+**D21. Tolerancia de diferencias: menos de $1 es redondeo (🟡, con aclaración); desde $1 se revisa (🔴).**
+- *Por qué:* hay pagos con diferencias de centavos ($0,30; $0,66), que son redondeo, y uno de $100, que es plata que hay que explicar. Es configurable en `application.yml`.
+
+**D22. Java 21 (LTS) con Maven Wrapper.**
+- *Por qué:* LTS = versión con soporte largo, la más probable en la máquina del evaluador. El wrapper descarga Maven solo, así que no hay que instalarlo.
+
+**D23. `data/` se incluye en el repo de entrega.**
+- *Por qué:* sin los datos, el evaluador no puede correr el comando único. Además ya son públicos en el repo del enunciado.
+
+**D24. La salida se protege contra inyección de fórmulas.**
+Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe como texto en el Excel y no como fórmula.
+- *Por qué:* buena práctica de seguridad: un concepto bancario o un nombre manipulado podría ejecutarse como fórmula al abrir el Excel. Los datos actuales se revisaron y están limpios (sin macros, sin JavaScript en los PDF, sin hooks de git).
+
+### Forma de trabajo
+
+**D16. El uso de IA para programar se documenta con evidencia** (sección siguiente): qué se le pidió, qué propuso y qué se corrigió o rechazó.
+
+**D17. Desarrollo por actividades, con tests JUnit por skill usando casos reales de los datos** (`docs/03-DATOS.md` § Casos verificados).
+
+### Mejoras futuras (pensadas y dejadas fuera por el plazo)
+
+- Que la siguiente corrida lea las decisiones del contador en "Para revisar" y no le vuelva a preguntar lo mismo.
+- Conectores reales: export del sistema contable, API del banco, bandeja de mail de proveedores. Solo cambiarían las skills `leer-*` (separación de responsabilidades).
+- Un frontend web para subir archivos y ver resultados.
+- Cotización del euro (no está en los datos) para verificar facturas en EUR.
 
 ## Uso de IA para programar
 
-<!-- Si la usaste: cómo y para qué. -->
+> Se va completando durante el desarrollo.
+
+**Herramienta:** Claude Code (Claude Opus 5.5), como asistente en la terminal.
+
+**Cómo se usó:**
+- **Relevamiento de datos:** la IA leyó los archivos de `data/` y armó el inventario de trampas (`docs/03-DATOS.md`). Las cuentas de los casos clave se **verificaron con un script**, no se tomaron de memoria.
+- **Diseño:** la IA propuso opciones con una recomendación y las decisiones las tomó el desarrollador. Ejemplos de criterio propio:
+  - Se eligió el orquestador determinístico, también por costo de tokens (D08).
+  - Se cuestionó para qué sirve un `SKILL.md` en una skill que es código. Eso llevó a definirlo como contrato y a agregar un test que lo controle (D10).
+  - Se detectó que un único estado por factura no alcanzaba para las dos preguntas del enunciado (D13).
+  - La hoja "Por proveedor" surgió de releer la pregunta 2 ("qué se pagó **a cada proveedor**") (D18).
+  - Al revisar el Excel propuesto, el desarrollador señaló que "pagado 12 millones con facturado 9 millones" confundía. Eso llevó a la cuenta corriente con signos (D18).
+  - Se pidió "menos es más": se bajó de 8 a 5 hojas (D18).
+  - Se pidió revisar que el repo no tuviera contenido malicioso antes de trabajar (D24).
+- **Errores de la IA que se corrigieron:** la IA afirmó que las 32 facturas pendientes de octubre "se pagaron en noviembre" (falso: es lo que hay que averiguar). También dijo que la columna Saldo venía vacía, cuando en realidad es una fórmula sin valor guardado. Por eso cada afirmación sobre los datos se verifica con un script antes de documentarla.
+- **Documentación para agentes:** `CLAUDE.md` + `docs/` permiten que cualquier agente o persona retome el trabajo con todo el contexto.
+- **Código:** *(pendiente; se documenta por actividad)*.
