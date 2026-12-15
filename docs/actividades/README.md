@@ -8,7 +8,7 @@
 | A01 | [Relevamiento de datos](A01-relevamiento-datos.md) | ✅ | — |
 | A02 | [Diseño y documentación inicial](A02-diseno-documentacion.md) | ✅ | A01 |
 | A03 | [Esqueleto del proyecto](A03-esqueleto-proyecto.md) | ✅ | A02 |
-| A04 | [Skill leer-libro](A04-skill-leer-libro.md) | ⬜ | A03 |
+| A04 | [Skill leer-libro](A04-skill-leer-libro.md) | ✅ | A03 |
 | A05 | [Skill leer-banco](A05-skill-leer-banco.md) | ⬜ | A03 |
 | A06 | [Skill leer-retenciones](A06-skill-leer-retenciones.md) | ⬜ | A03 |
 | A07 | [Skill leer-comprobantes (PDF con texto)](A07-skill-leer-comprobantes.md) | ⬜ | A03 |

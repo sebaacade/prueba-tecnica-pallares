@@ -36,6 +36,6 @@
 ## D. Reglas para la IA dentro de la solución
 
 - Solo se usa para **leer** comprobantes sin texto (D04, D11). **Nunca calcula ni concilia.**
-- Su respuesta es **estructurada** (JSON con campos fijos) y **el código la valida**: neto + IVA = total, dígito verificador del CUIT, coincidencia con el libro.
+- Su respuesta es **estructurada** (JSON con campos fijos) y **el código la valida**: neto + IVA = total, CUIT existente en el padrón, coincidencia con el libro.
 - Sin key → no falla: los escaneos van a "revisión manual".
 - El prompt vive en `skills/leer-comprobante-escaneado/SKILL.md`, versionado como el código.

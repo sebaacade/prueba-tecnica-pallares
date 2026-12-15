@@ -1,4 +1,4 @@
-# A04: Skill leer-libro ⬜
+# A04: Skill leer-libro ✅
 
 **Objetivo:** leer `libro_compras.xlsx` y devolver datos limpios y normalizados.
 
@@ -20,3 +20,9 @@
 **Tests:** normalización de cada formato de fecha, monto, tipo, CUIT y número con los ejemplos reales; cantidad de comprobantes leídos; que el total de "TOTAL NOVIEMBRE" coincida con la suma leída (control cruzado).
 
 **Terminada cuando:** tests verdes + `skills/leer-libro/SKILL.md`.
+
+**Resultado (2026-12-15):** `LeerLibroSkill` + modelo (`FacturaLibro`, `SaldoOctubre`, `Proveedor`, `Cotizacion`, `Cuit`, `TipoComprobante`, `NumeroComprobante`) + utilidades (`Montos`, `Fechas`, `CeldasExcel`). Lee 63 comprobantes, 32 saldos de octubre, 30 proveedores y 46 cotizaciones, sin problemas. La suma leída da exacto el TOTAL del libro (146.389.011,45).
+
+**Cambio respecto del plan:**
+- El CUIT vacío **no** se completa acá (la skill solo lee); lo resuelve `conciliar-compras` con el padrón.
+- Se descartó validar el dígito verificador del CUIT (D25).

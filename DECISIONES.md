@@ -76,7 +76,7 @@ Sin key, los comprobantes que necesitan IA quedan como "revisión manual". Todo 
 - *Por qué:* no se suben credenciales (regla del enunciado), y el evaluador puede correrlo sin cuenta.
 
 **D11. Los 7 comprobantes sin texto (6 escaneos + 1 foto) se leen con IA con visión (Claude).**
-- El modelo devuelve un JSON con campos fijos, y **el código lo valida**: neto + IVA = total, dígito verificador del CUIT, coincidencia con el libro. Si algo no cierra → "A revisar", nunca se acepta a ciegas.
+- El modelo devuelve un JSON con campos fijos, y **el código lo valida**: neto + IVA = total, CUIT existente en el padrón, coincidencia con el libro. Si algo no cierra → "A revisar", nunca se acepta a ciegas.
 - Solo se envían esos 7 archivos (los otros 58 se leen localmente con PDFBox) y solo si hay key (D05).
 - *Por qué:* la foto está torcida; un OCR común confunde dígitos, y en contabilidad un dígito mal es una conciliación mal. El costo son centavos.
 - *Descartado:* OCR local (Tesseract): gratis y sin enviar datos afuera, pero menos preciso y requiere instalar un programa aparte, lo que complica el "un solo comando". También se descartó dejarlos sin leer (7 de 66 sin conciliar).
@@ -124,6 +124,11 @@ Modelo · Lectura · Conciliación · Salida · Orquestador. El orquestador orga
 **D23. `data/` se incluye en el repo de entrega.**
 - *Por qué:* sin los datos, el evaluador no puede correr el comando único. Además ya son públicos en el repo del enunciado.
 
+**D25. El CUIT se valida contra el padrón, no con el dígito verificador.**
+El dígito verificador (último dígito del CUIT, calculado con los otros 10) es el control habitual para detectar CUITs mal tipeados. Se implementó y se probó: el algoritmo es correcto (con el CUIT real de AFIP da válido), pero **solo 2 de los 32 CUITs de los datos lo cumplen**, porque son ficticios. Aplicarlo marcaría a casi todos los proveedores como inválidos.
+- *Decisión:* un CUIT es correcto si existe en el padrón de proveedores (R17).
+- *Con datos reales:* se agregaría el control del dígito verificador.
+
 **D24. La salida se protege contra inyección de fórmulas.**
 Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe como texto en el Excel y no como fórmula.
 - *Por qué:* buena práctica de seguridad: un concepto bancario o un nombre manipulado podría ejecutarse como fórmula al abrir el Excel. Los datos actuales se revisaron y están limpios (sin macros, sin JavaScript en los PDF, sin hooks de git).
@@ -158,5 +163,6 @@ Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe c
   - Se pidió "menos es más": se bajó de 8 a 5 hojas (D18).
   - Se pidió revisar que el repo no tuviera contenido malicioso antes de trabajar (D24).
 - **Errores de la IA que se corrigieron:** la IA afirmó que las 32 facturas pendientes de octubre "se pagaron en noviembre" (falso: es lo que hay que averiguar). También dijo que la columna Saldo venía vacía, cuando en realidad es una fórmula sin valor guardado. Por eso cada afirmación sobre los datos se verifica con un script antes de documentarla.
+  También propuso validar CUITs con el dígito verificador; al probarlo con un script resultó que solo 2 de 32 CUITs de los datos lo cumplen, y se reemplazó por la validación contra el padrón (D25).
 - **Documentación para agentes:** `CLAUDE.md` + `docs/` permiten que cualquier agente o persona retome el trabajo con todo el contexto.
 - **Código:** *(pendiente; se documenta por actividad)*.

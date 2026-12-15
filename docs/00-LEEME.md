@@ -16,7 +16,7 @@
 
 - **Fecha:** 2026-12-15. **Plazo de entrega:** hoy, antes de las 24:00.
 - **Hecho:** A01 (relevamiento de datos) y A02 (diseño y documentación). Revisión de seguridad del repo: limpio.
-- **Siguiente:** A04, skill leer-libro. (A03 hecha: el proyecto compila y los tests pasan.)
+- **Siguiente:** A05 (leer-banco) y A06 (leer-retenciones). A03 y A04 hechas; 43 tests en verde.
 
 ## Preguntas abiertas
 

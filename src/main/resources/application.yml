@@ -11,6 +11,8 @@ conciliacion:
   carpeta-datos: ${datos:data}
   # Carpeta donde se escribe el Excel
   carpeta-salida: ${salida:salida}
+  # Mes que se cierra (el libro trae este mes y los pendientes del anterior)
+  mes-de-cierre: ${mes:2026-11}
   # Diferencias menores a este importe se consideran redondeo (D21, regla R10)
   tolerancia: 1.00
 

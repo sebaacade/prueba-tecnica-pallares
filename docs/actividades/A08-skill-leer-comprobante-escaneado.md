@@ -8,10 +8,10 @@
 - El prompt vive en `skills/leer-comprobante-escaneado/SKILL.md`; el código lo carga desde ahí.
 - Respuesta con *structured output* (JSON con campos fijos).
 - SDK oficial de Anthropic para Java; key desde `ANTHROPIC_API_KEY`; el modelo se configura en `application.yml`.
-- **Validación en código**: neto + IVA = total; dígito verificador del CUIT; coincidencia con el libro. Si falla → "A revisar".
+- **Validación en código**: neto + IVA = total; CUIT existente en el padrón; coincidencia con el libro. Si falla → "A revisar".
 - Sin key → devuelve "revisión manual" para cada archivo, sin error.
 - Solo se envían estos 7 archivos (D01).
 
-**Tests (sin llamar a la API, con mock):** sin key → revisión manual; respuesta válida → aceptada; respuesta con total inconsistente → A revisar; CUIT con dígito verificador inválido → A revisar.
+**Tests (sin llamar a la API, con mock):** sin key → revisión manual; respuesta válida → aceptada; respuesta con total inconsistente → A revisar; CUIT que no está en el padrón → A revisar.
 
 **Terminada cuando:** tests verdes + una corrida real con key verificada a mano contra las imágenes.

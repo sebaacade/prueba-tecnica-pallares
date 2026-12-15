@@ -23,7 +23,7 @@
 |---|---|---|
 | **R02** | Un comprobante se identifica por **CUIT emisor + tipo + punto de venta + número**, normalizados. Nunca por el nombre del archivo ni solo por el número. | 0002-00024155 es de Plásticos y de Textil: son dos facturas distintas. `papelera_del_sur_FA_dic.pdf` es de Transportes del Litoral. |
 | **R03** | El proveedor de un pago del banco se identifica, en este orden: **CUIT** en el concepto → **alias CBU** → **nombre truncado** (contra el padrón; si coincide con más de un proveedor → R99) → **cheque**: sin proveedor, ver R11. | "TRF INMEDIATA CUIT 30539970005" → Papelera del Sur. |
-| **R17** | **CUIT válido**: se controla el dígito verificador. Si no valida, se busca el proveedor por el resto de los datos y se sugiere el CUIT correcto. | Laboratorio: 30-60668276-0 en el libro; el padrón dice 30-60368276-0. |
+| **R17** | **CUIT conocido**: el CUIT tiene que existir en el padrón de proveedores. Si no existe, se busca el proveedor por nombre y se sugiere el CUIT del padrón. (No se usa el dígito verificador: ver D25.) | Laboratorio: 30-60668276-0 en el libro; el padrón dice 30-60368276-0. |
 
 ## Pregunta 1: libro vs. comprobantes
 

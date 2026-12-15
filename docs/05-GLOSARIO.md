@@ -15,7 +15,7 @@
 | **ND (nota de débito)** | Comprobante que **suma**: agrega un cargo a una factura | ND Seguridad Integral 12763 |
 | **Responsable Inscripto (RI)** | Contribuyente que cobra y paga IVA | Distribuidora Andina |
 | **Monotributo** | Régimen simplificado; no discrimina IVA | Ferraro Martín |
-| **CUIT** | Identificador fiscal de 11 dígitos. **El último es un dígito verificador** que se calcula con los otros 10: sirve para detectar CUITs mal tipeados | 30-63380612-9 |
+| **CUIT** | Identificador fiscal de 11 dígitos. El último es un dígito verificador que se calcula con los otros 10 (en estos datos ficticios casi nunca cierra: ver D25) | 30-63380612-9 |
 | **CAE** | Código de autorización que da AFIP a cada factura electrónica | Aparece en los PDF |
 | **Retención** | Parte del pago que el que paga se queda y deposita al fisco a cuenta de impuestos del proveedor. Por eso **el banco muestra menos que la factura** | Ferretería: 1.411.984,85 − 40.842,53 = 1.371.142,32 |
 | **Certificado de retención** | El comprobante que se le da al proveedor por lo retenido | "Nro Certificado" en el CSV |

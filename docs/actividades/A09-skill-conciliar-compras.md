@@ -6,7 +6,7 @@
 
 **Tiene que detectar:**
 - Diferencias de neto, IVA o total (Seguridad Integral: dígitos invertidos, C11).
-- CUIT mal tipeado (Laboratorio 30-60668276-0): sugerir el correcto por número de comprobante y validar con el dígito verificador.
+- CUIT mal tipeado (Laboratorio 30-60668276-0): no está en el padrón → sugerir el del padrón por nombre del proveedor (R17).
 - Registro duplicado (Alquileres 21242, C22).
 - Factura B computando IVA (Química 7535).
 - Comprobante de octubre registrado en noviembre (Mant. Edilicio 1719).
