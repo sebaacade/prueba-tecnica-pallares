@@ -1,4 +1,4 @@
-# A06: Skill leer-retenciones ⬜
+# A06: Skill leer-retenciones ✅
 
 **Objetivo:** leer el CSV de retenciones.
 
@@ -9,3 +9,5 @@
 **Tests:** acentos bien leídos ("FERRETERÍA"); montos; la fila sin comprobante queda vacía (sin inventar).
 
 **Terminada cuando:** tests verdes + `skills/leer-retenciones/SKILL.md`.
+
+**Resultado (2026-12-15):** `LeerRetencionesSkill`. Lee las 8 retenciones con los acentos correctos (Latin-1); las 2 de Climatización sin comprobante quedan vacías, sin adivinar (las resuelve R07 en A10).

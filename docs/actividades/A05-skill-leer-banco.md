@@ -1,4 +1,4 @@
-# A05: Skill leer-banco ⬜
+# A05: Skill leer-banco ✅
 
 **Objetivo:** devolver movimientos bancarios limpios de las dos cuentas (ARS y USD), clasificados.
 
@@ -19,3 +19,7 @@
 **Tests:** filas partidas unidas; cada formato de débito clasificado; caso C15 (rechazo vinculado); que el saldo final recalculado coincida con el del extracto (control cruzado).
 
 **Terminada cuando:** tests verdes + `skills/leer-banco/SKILL.md`.
+
+**Resultado (2026-12-15):** `LeerBancoSkill`. Lee 2.902 movimientos de las 2 cuentas, sin problemas; 85 son posibles pagos a proveedores. **El saldo de las 2 cuentas cierra al centavo** (saldo inicial + créditos − débitos = saldo final), lo que prueba que no se perdió ni se duplicó ninguna fila al unir las filas partidas y saltear los encabezados repetidos.
+- Se verificó que ningún débito quedara sin clasificar, y que los débitos automáticos (Edenor, Telefónica) no sean proveedores del libro.
+- Hallazgo: un "IMP. LEY 25413 S/DEBITOS" de $0 viene en la columna Crédito (fila 228); por eso los impuestos se clasifican por el concepto.

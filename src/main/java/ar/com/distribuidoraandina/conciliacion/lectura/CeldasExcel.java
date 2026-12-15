@@ -43,6 +43,17 @@ public final class CeldasExcel {
 		};
 	}
 
+	/**
+	 * Texto de la celda tal cual, sin recortar espacios. Hace falta en el banco, donde un concepto
+	 * partido en dos filas puede continuar con un espacio adelante (" CUIT 30666807169").
+	 */
+	public static String textoCrudo(Row fila, int columna) {
+		if (fila == null || fila.getCell(columna) == null || fila.getCell(columna).getCellType() != CellType.STRING) {
+			return null;
+		}
+		return fila.getCell(columna).getStringCellValue();
+	}
+
 	public static String texto(Row fila, int columna) {
 		Object valor = valor(fila, columna);
 		return valor == null ? null : valor.toString();
