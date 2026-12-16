@@ -5,10 +5,10 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Factura del mes anterior que seguía impaga al cierre (hoja "Pendientes Octubre").
+ * Factura del mes anterior que seguía impaga al cierre (hoja "Pendientes <mes>" del libro).
  * El saldo se calcula (total − pagado a cuenta): en el Excel es una fórmula sin valor guardado.
  */
-public record SaldoOctubre(
+public record SaldoAnterior(
 		int fila,
 		LocalDate fecha,
 		TipoComprobante tipo,

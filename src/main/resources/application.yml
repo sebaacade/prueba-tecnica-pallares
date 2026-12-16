@@ -1,5 +1,5 @@
 # Configuración de la conciliación.
-# Todo lo que puede cambiar entre corridas vive acá, no en el código (docs/02-REGLAS.md § C.5).
+# Todo lo que puede cambiar entre corridas vive acá, no en el código (docs/02-REGLAS.md).
 
 spring:
   main:
@@ -17,6 +17,14 @@ conciliacion:
   tolerancia: 1.00
   # La empresa que se concilia: los comprobantes tienen que estar a su nombre
   cuit-empresa: 30-63380612-9
+  # Archivos de entrada, relativos a la carpeta de datos
+  archivos:
+    libro: libro_compras.xlsx
+    banco: banco/extracto_bancario.xlsx
+    retenciones: retenciones_practicadas.csv
+    comprobantes: facturas
+  # Modelo de Claude que lee los comprobantes escaneados (D11). Solo se usa si hay ANTHROPIC_API_KEY.
+  modelo-ia: claude-opus-5-5
 
 logging:
   pattern:

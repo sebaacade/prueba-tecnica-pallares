@@ -13,7 +13,7 @@ import ar.com.distribuidoraandina.conciliacion.config.ConciliacionProperties;
 import ar.com.distribuidoraandina.conciliacion.modelo.FacturaLibro;
 import ar.com.distribuidoraandina.conciliacion.modelo.LibroCompras;
 import ar.com.distribuidoraandina.conciliacion.modelo.NumeroComprobante;
-import ar.com.distribuidoraandina.conciliacion.modelo.SaldoOctubre;
+import ar.com.distribuidoraandina.conciliacion.modelo.SaldoAnterior;
 
 /** Lee el libro real de data/ y verifica los casos documentados en docs/03-DATOS.md § 1. */
 class LeerLibroSkillTest {
@@ -80,7 +80,7 @@ class LeerLibroSkillTest {
 
 	@Test
 	void saldoDeOctubreSeCalculaPorqueLaFormulaNoTieneValor() {
-		SaldoOctubre imprenta = libro.saldosAnteriores().stream()
+		SaldoAnterior imprenta = libro.saldosAnteriores().stream()
 				.filter(s -> s.numero().equals(NumeroComprobante.desde("0003-00001890"))).findFirst().orElseThrow();
 		assertThat(imprenta.saldo()).isEqualByComparingTo("1805083.20");
 	}

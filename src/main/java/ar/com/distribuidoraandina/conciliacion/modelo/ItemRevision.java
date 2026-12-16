@@ -5,4 +5,9 @@ package ar.com.distribuidoraandina.conciliacion.modelo;
  * Va a la hoja "Para revisar".
  */
 public record ItemRevision(String tema, String proveedor, String quePasa, String sugerencia) {
+
+	/** El problema está entre el libro y el comprobante del proveedor (pregunta 1). */
+	public static final String LIBRO_VS_COMPROBANTE = "Libro vs. comprobante";
+	/** El problema está en un movimiento del banco (pregunta 2). */
+	public static final String BANCO = "Banco";
 }

@@ -32,7 +32,8 @@ import ar.com.distribuidoraandina.conciliacion.modelo.MovimientoBanco.Cuenta;
 import ar.com.distribuidoraandina.conciliacion.modelo.Proveedor;
 import ar.com.distribuidoraandina.conciliacion.modelo.ResultadoPagos;
 import ar.com.distribuidoraandina.conciliacion.modelo.Retencion;
-import ar.com.distribuidoraandina.conciliacion.modelo.SaldoOctubre;
+import ar.com.distribuidoraandina.conciliacion.modelo.Origen;
+import ar.com.distribuidoraandina.conciliacion.modelo.SaldoAnterior;
 import ar.com.distribuidoraandina.conciliacion.modelo.TipoMovimiento;
 
 /**
@@ -48,7 +49,6 @@ public class MotorDePagos {
 	/** Una diferencia menor a este porcentaje de la factura se trata como "se pagó de menos" y no como pago parcial (D26). */
 	private static final BigDecimal DIFERENCIA_CHICA = new BigDecimal("0.01");
 	private static final int MAXIMO_PARA_COMBINAR = 16;
-	private static final String MES_SIGUIENTE = "Mes siguiente";
 
 	private record PagoSuelto(Proveedor proveedor, LocalDate fecha, BigDecimal importe) {
 	}
@@ -68,21 +68,21 @@ public class MotorDePagos {
 		this.padron = new Padron(libro.proveedores());
 		this.tolerancia = tolerancia;
 		this.cierre = cierre;
-		for (SaldoOctubre s : libro.saldosAnteriores()) {
-			Deuda d = new Deuda("Octubre", s.fila(), s.fecha(), s.tipo(), s.numero(), padron.deFactura(s.cuit(), s.proveedor()),
+		for (SaldoAnterior s : libro.saldosAnteriores()) {
+			Deuda d = new Deuda(Origen.MES_ANTERIOR, s.fila(), s.fecha(), s.tipo(), s.numero(), padron.deFactura(s.cuit(), s.proveedor()),
 					s.proveedor(), s.saldo(), BigDecimal.ZERO, s.saldo(), Optional.empty());
 			if (s.pagadoACuenta().signum() != 0) {
-				d.aclaraciones.add("saldo de octubre: total " + pesos(s.total()) + " menos " + pesos(s.pagadoACuenta()) + " pagado a cuenta (R15)");
+				d.aclaraciones.add("saldo del mes anterior: total " + pesos(s.total()) + " menos " + pesos(s.pagadoACuenta()) + " pagado a cuenta (R15)");
 			}
 			deudas.add(d);
 		}
-		libro.facturas().forEach(f -> agregar(f, "Noviembre"));
+		libro.facturas().forEach(f -> agregar(f, Origen.LIBRO));
 	}
 
 	public ResultadoPagos conciliar(ExtractoBancario extracto, List<Retencion> retenciones, List<FacturaLibro> sinRegistrar,
 			List<Comprobante> comprobantes) {
 		// Un comprobante posterior al cierre (por ejemplo, de diciembre) puede explicar un pago, pero no es deuda del mes.
-		sinRegistrar.forEach(f -> agregar(f, f.fecha().isAfter(cierre) ? MES_SIGUIENTE : "Sin registrar"));
+		sinRegistrar.forEach(f -> agregar(f, f.fecha().isAfter(cierre) ? Origen.MES_SIGUIENTE : Origen.SIN_REGISTRAR));
 		for (Deuda d : activas()) {
 			comprobantes.stream()
 					.filter(c -> c.esComprobanteFiscal() && c.moneda().equals("ARS") && c.numero().equals(d.numero)
@@ -98,7 +98,7 @@ public class MotorDePagos {
 
 	// ---------------------------------------------------------------- carga
 
-	private void agregar(FacturaLibro f, String origen) {
+	private void agregar(FacturaLibro f, Origen origen) {
 		Optional<Proveedor> proveedor = padron.deFactura(f.cuit(), f.proveedor());
 		Optional<BigDecimal> dolares = Optional.empty();
 		if (f.observaciones() != null) {
@@ -123,7 +123,7 @@ public class MotorDePagos {
 		deudas.stream().filter(o -> !o.esDuplicado && mismaFactura(o, d)).findFirst().ifPresent(original -> {
 			d.esDuplicado = true;
 			d.problemas.add("registro duplicado: la misma factura ya está en la fila " + original.fila + "; se cuenta una sola vez (R19)");
-			revisar.add(new ItemRevision("Factura", d.nombre(),
+			revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, d.nombre(),
 					"La " + d.etiquetaCorta() + " está registrada dos veces en el libro (filas " + original.fila + " y " + d.fila + ")",
 					"Borrar el registro de la fila " + d.fila));
 		});
@@ -362,7 +362,7 @@ public class MotorDePagos {
 		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, m.importe(), dia(m.fecha()) + ": " + cheque + " " + pesos(m.importe())));
 		f.aclaraciones.add("el cheque no dice a quién se pagó: se asignó porque el importe coincide exacto; confirmar (R11)");
 		pagos.add(pago(m, f.nombre(), f.etiqueta(), "🟡 El cheque no dice a quién", "asignado por importe exacto (R11)"));
-		revisar.add(new ItemRevision("Pago", f.nombre(),
+		revisar.add(new ItemRevision(ItemRevision.BANCO, f.nombre(),
 				"El " + cheque + " del " + dia(m.fecha()) + " por " + pesos(m.importe()) + " no dice a quién se pagó",
 				"Coincide exacto con la " + f.etiquetaCorta() + ": confirmar con la chequera"));
 	}
@@ -414,7 +414,7 @@ public class MotorDePagos {
 		if (falta.compareTo(f.importe.multiply(DIFERENCIA_CHICA)) < 0) {
 			f.problemas.add("se pagó " + pesos(falta) + " menos que la factura (R10)");
 			pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🔴 Diferencia de " + pesos(falta), "se pagó de menos (R10)"));
-			revisar.add(new ItemRevision("Pago", proveedor.razonSocial(),
+			revisar.add(new ItemRevision(ItemRevision.BANCO, proveedor.razonSocial(),
 					"La " + f.etiquetaCorta() + " es de " + pesos(f.importe) + " y el " + dia(m.fecha()) + " se pagaron " + pesos(m.importe())
 							+ ": faltan " + pesos(falta),
 					"¿Descuento acordado o error? Si es un descuento, pedir la nota de crédito"));
@@ -433,7 +433,7 @@ public class MotorDePagos {
 		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🟡 El libro tiene mal el total", "coincide con " + fuente + " (R04)"));
 		if (!segunComprobante) {
 			// Si hay comprobante, la diferencia ya la informa conciliar-compras: no se repite.
-			revisar.add(new ItemRevision("Factura", proveedor.razonSocial(),
+			revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, proveedor.razonSocial(),
 					"El libro registra la " + f.etiquetaCorta() + " por " + pesos(f.importe) + ", pero " + fuente + " es " + pesos(m.importe())
 							+ ", que es lo que se pagó el " + dia(m.fecha()),
 					"Corregir el total del libro a " + pesos(m.importe())));
@@ -445,7 +445,7 @@ public class MotorDePagos {
 		f.problemas.add("probable pago duplicado: se volvió a pagar " + pesos(m.importe()) + " el " + dia(m.fecha()) + " (R13)");
 		pagosSueltos.add(new PagoSuelto(proveedor, m.fecha(), m.importe()));
 		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🔴 Probable pago duplicado", "la factura ya estaba pagada (R13)"));
-		revisar.add(new ItemRevision("Pago", proveedor.razonSocial(),
+		revisar.add(new ItemRevision(ItemRevision.BANCO, proveedor.razonSocial(),
 				"El " + dia(m.fecha()) + " se pagaron " + pesos(m.importe()) + " por la " + f.etiquetaCorta() + ", que ya estaba pagada",
 				"Pedir al proveedor la devolución, o dejarlo a cuenta de la próxima factura"));
 	}
@@ -457,7 +457,7 @@ public class MotorDePagos {
 			pagosSueltos.add(new PagoSuelto(proveedor, m.fecha(), m.importe()));
 		}
 		pagos.add(pago(m, nombre, "", "🔴 Pago sin factura", quePasa));
-		revisar.add(new ItemRevision("Pago", proveedor == null ? "¿?" : nombre,
+		revisar.add(new ItemRevision(ItemRevision.BANCO, proveedor == null ? "¿?" : nombre,
 				dia(m.fecha()) + " \"" + m.concepto() + "\" por " + pesos(m.importe()) + ". " + quePasa, sugerencia));
 	}
 
@@ -506,7 +506,7 @@ public class MotorDePagos {
 	// ---------------------------------------------------------------- resultados
 
 	private List<FacturaPagos> facturas() {
-		activas().stream().filter(d -> estado(d) == EstadoPago.NC_SIN_APLICAR).forEach(nc -> revisar.add(new ItemRevision("Pago", nc.nombre(),
+		activas().stream().filter(d -> estado(d) == EstadoPago.NC_SIN_APLICAR).forEach(nc -> revisar.add(new ItemRevision(ItemRevision.BANCO, nc.nombre(),
 				"La " + nc.etiquetaCorta() + " por " + pesos(nc.saldo().abs()) + " no se descontó de ningún pago: es saldo a favor de la empresa",
 				"Descontarla del próximo pago o pedir la devolución")));
 		return deudas.stream().map(d -> {
@@ -531,7 +531,7 @@ public class MotorDePagos {
 			return d.aclaraciones.isEmpty() ? EstadoPago.PAGADA : EstadoPago.PAGADA_CON_ACLARACION;
 		}
 		if (saldada) {
-			return EstadoPago.PAGADA_EN_DICIEMBRE;
+			return EstadoPago.PAGADA_DESPUES_DEL_CIERRE;
 		}
 		return d.aplicaciones.isEmpty() ? EstadoPago.SIN_PAGAR : EstadoPago.PAGADA_EN_PARTE;
 	}
@@ -543,11 +543,11 @@ public class MotorDePagos {
 		}
 		boolean conRetenciones = d.aplicaciones.stream().anyMatch(a -> a.clase() == Aplicacion.Clase.RETENCION);
 		switch (estado) {
-			case PAGADA, PAGADA_CON_ACLARACION, PAGADA_EN_DICIEMBRE -> {
+			case PAGADA, PAGADA_CON_ACLARACION, PAGADA_DESPUES_DEL_CIERRE -> {
 				if (conRetenciones) {
 					partes.add("pagos + retenciones = total (R05)");
 				}
-				if (estado == EstadoPago.PAGADA_EN_DICIEMBRE) {
+				if (estado == EstadoPago.PAGADA_DESPUES_DEL_CIERRE) {
 					partes.add("al " + dia(cierre) + " estaba impaga (R14)");
 				}
 			}
@@ -564,14 +564,14 @@ public class MotorDePagos {
 	private List<CuentaCorriente> cuentas() {
 		List<CuentaCorriente> cuentas = new ArrayList<>();
 		for (Proveedor p : padron.todos().stream().sorted(Comparator.comparing(Proveedor::razonSocial)).toList()) {
-			List<Deuda> suyas = activas().stream().filter(d -> d.esDe(p) && !d.origen.equals(MES_SIGUIENTE)).toList();
+			List<Deuda> suyas = activas().stream().filter(d -> d.esDe(p) && d.origen != Origen.MES_SIGUIENTE).toList();
 			List<PagoSuelto> sueltos = pagosSueltos.stream().filter(s -> s.proveedor().cuit().equals(p.cuit())).toList();
 			if (suyas.isEmpty() && sueltos.isEmpty()) {
 				continue;
 			}
 			Predicate<LocalDate> hastaCierre = f -> !f.isAfter(cierre);
-			BigDecimal anterior = sumar(suyas.stream().filter(d -> d.origen.equals("Octubre")).map(d -> d.importe).toList());
-			BigDecimal facturado = sumar(suyas.stream().filter(d -> !d.origen.equals("Octubre")).map(d -> d.importe).toList());
+			BigDecimal anterior = sumar(suyas.stream().filter(d -> d.origen == Origen.MES_ANTERIOR).map(d -> d.importe).toList());
+			BigDecimal facturado = sumar(suyas.stream().filter(d -> d.origen != Origen.MES_ANTERIOR).map(d -> d.importe).toList());
 			BigDecimal pagado = sumar(aplicaciones(suyas, Aplicacion.Clase.PAGO, hastaCierre))
 					.add(sumar(sueltos.stream().filter(s -> hastaCierre.test(s.fecha())).map(PagoSuelto::importe).toList()));
 			BigDecimal retenciones = sumar(aplicaciones(suyas, Aplicacion.Clase.RETENCION, hastaCierre));

@@ -43,7 +43,7 @@ class LeerComprobanteEscaneadoSkillTest {
 		var sinLeer = new Comprobantes.ArchivoSinLeer("scan_1.pdf", Comprobantes.ArchivoSinLeer.Motivo.ESCANEADO, "es un escaneo");
 		var entrada = new Comprobantes(java.util.List.of(), java.util.List.of(sinLeer));
 		if (System.getenv("ANTHROPIC_API_KEY") == null) {
-			assertThat(new LeerComprobanteEscaneadoSkill().ejecutar(new LeerComprobanteEscaneadoSkill.Entrada(entrada, Path.of("data/facturas"))))
+			assertThat(new LeerComprobanteEscaneadoSkill(new ar.com.distribuidoraandina.conciliacion.config.ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", java.math.BigDecimal.ONE, "30-63380612-9")).ejecutar(new LeerComprobanteEscaneadoSkill.Entrada(entrada, Path.of("data/facturas"))))
 					.isEqualTo(entrada);
 		}
 	}

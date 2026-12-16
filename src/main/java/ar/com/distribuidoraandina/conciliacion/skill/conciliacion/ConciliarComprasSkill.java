@@ -154,7 +154,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 			if (escaneados > 0) {
 				partes.add("puede ser uno de los " + escaneados + " comprobantes escaneados que no se pudieron leer (D11)");
 			}
-			revisar.add(new ItemRevision("Factura", nombre,
+			revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
 					"No se encontró el comprobante de la " + f.tipo() + " " + f.numero() + " (" + pesos(f.total()) + ")",
 					"Pedir el comprobante al proveedor o buscarlo entre los escaneados"));
 			return new FacturaCompras(f.fila(), EstadoComprobante.FALTA_COMPROBANTE, String.join("; ", partes), "");
@@ -205,7 +205,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 			BigDecimal suma = c.neto().add(c.iva()).add(c.otrosTributos());
 			if (c.neto().signum() != 0 && suma.subtract(c.total()).abs().compareTo(tolerancia) >= 0) {
 				aclaraciones.add("la factura del proveedor no suma: neto + IVA = " + pesos(suma) + ", pero el total impreso es " + pesos(c.total()));
-				revisar.add(new ItemRevision("Factura", nombre,
+				revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
 						"La " + c.tipo().get() + " " + c.numero() + " no suma: neto + IVA = " + pesos(suma) + ", total impreso " + pesos(c.total()),
 						"Pedir al proveedor que la corrija (nota de crédito por " + pesos(c.total().subtract(suma).abs()) + ")"));
 			}
@@ -215,7 +215,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 			EstadoComprobante estado = !diferencias.isEmpty() ? EstadoComprobante.NO_COINCIDE
 					: aclaraciones.isEmpty() ? EstadoComprobante.COINCIDE : EstadoComprobante.COINCIDE_CON_ACLARACION;
 			if (estado == EstadoComprobante.NO_COINCIDE) {
-				revisar.add(new ItemRevision("Factura", nombre,
+				revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
 						"La " + f.tipo() + " " + f.numero() + " no coincide con el comprobante: " + String.join("; ", diferencias),
 						"Corregir el libro según el comprobante"));
 			}
@@ -288,7 +288,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 				return new ComprobanteSinRegistro(c, nombre, EstadoComprobante.NO_SE_REGISTRA, String.join("; ", c.avisos()));
 			}
 			if (c.receptor().filter(r -> !r.equals(empresa)).isPresent()) {
-				revisar.add(new ItemRevision("Factura", nombre,
+				revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
 						"La " + etiqueta + " por " + pesos(c.total()) + " está a nombre de otra empresa (CUIT " + c.receptor().get() + ")",
 						"No registrarla; devolverla al proveedor"));
 				return new ComprobanteSinRegistro(c, nombre, EstadoComprobante.NO_SE_REGISTRA,
@@ -303,7 +303,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 			if (c.moneda().equals("ARS")) {
 				paraPagos.add(comoRegistro);
 			}
-			revisar.add(new ItemRevision("Factura", nombre,
+			revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
 					"Llegó la " + etiqueta + " del " + dia(c.fecha()) + " por " + pesos(c.total()) + ", pero no está en el libro",
 					"Registrarla en el libro de " + mes(periodo)));
 			return new ComprobanteSinRegistro(c, nombre, EstadoComprobante.NO_ESTA_EN_EL_LIBRO,

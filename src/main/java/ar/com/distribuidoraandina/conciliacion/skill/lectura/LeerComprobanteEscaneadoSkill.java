@@ -36,6 +36,7 @@ import com.anthropic.models.messages.TextBlock;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ar.com.distribuidoraandina.conciliacion.config.ConciliacionProperties;
 import ar.com.distribuidoraandina.conciliacion.modelo.Comprobante;
 import ar.com.distribuidoraandina.conciliacion.modelo.Comprobantes;
 import ar.com.distribuidoraandina.conciliacion.modelo.Comprobantes.ArchivoSinLeer;
@@ -54,11 +55,16 @@ import ar.com.distribuidoraandina.conciliacion.skill.Skill;
 public class LeerComprobanteEscaneadoSkill implements Skill<LeerComprobanteEscaneadoSkill.Entrada, Comprobantes> {
 
 	private static final Logger log = LoggerFactory.getLogger(LeerComprobanteEscaneadoSkill.class);
-	private static final String MODELO = "claude-opus-5-5";
 	private static final Path PROMPT = Path.of("skills/leer-comprobante-escaneado/SKILL.md");
 	private static final int LADO_MAXIMO = 1600;
 
 	public record Entrada(Comprobantes comprobantes, Path carpeta) {
+	}
+
+	private final String modelo;
+
+	public LeerComprobanteEscaneadoSkill(ConciliacionProperties propiedades) {
+		this.modelo = propiedades.modeloIa();
 	}
 
 	@Override
@@ -95,9 +101,9 @@ public class LeerComprobanteEscaneadoSkill implements Skill<LeerComprobanteEscan
 		return new Comprobantes(leidos, sinLeer);
 	}
 
-	private static String consultar(AnthropicClient cliente, String prompt, byte[] png) {
+	private String consultar(AnthropicClient cliente, String prompt, byte[] png) {
 		MessageCreateParams pedido = MessageCreateParams.builder()
-				.model(MODELO)
+				.model(modelo)
 				.maxTokens(4000)
 				.addUserMessageOfContentBlockParams(List.of(
 						ContentBlockParam.ofImage(ImageBlockParam.builder().source(Base64ImageSource.builder()

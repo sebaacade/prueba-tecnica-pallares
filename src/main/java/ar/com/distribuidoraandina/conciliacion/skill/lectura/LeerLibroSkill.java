@@ -35,7 +35,7 @@ import ar.com.distribuidoraandina.conciliacion.modelo.FacturaLibro;
 import ar.com.distribuidoraandina.conciliacion.modelo.LibroCompras;
 import ar.com.distribuidoraandina.conciliacion.modelo.NumeroComprobante;
 import ar.com.distribuidoraandina.conciliacion.modelo.Proveedor;
-import ar.com.distribuidoraandina.conciliacion.modelo.SaldoOctubre;
+import ar.com.distribuidoraandina.conciliacion.modelo.SaldoAnterior;
 import ar.com.distribuidoraandina.conciliacion.modelo.TipoComprobante;
 import ar.com.distribuidoraandina.conciliacion.skill.Skill;
 
@@ -66,7 +66,7 @@ public class LeerLibroSkill implements Skill<Path, LibroCompras> {
 			List<String> problemas = new ArrayList<>();
 			List<FacturaLibro> facturas = new ArrayList<>();
 			BigDecimal totalInformado = leerFacturas(hoja(libro, nombreMes(periodo)), facturas, problemas);
-			List<SaldoOctubre> saldos = leerSaldosAnteriores(hoja(libro, "Pendientes " + nombreMes(periodo.minusMonths(1))), problemas);
+			List<SaldoAnterior> saldos = leerSaldosAnteriores(hoja(libro, "Pendientes " + nombreMes(periodo.minusMonths(1))), problemas);
 			List<Proveedor> proveedores = leerProveedores(hoja(libro, "Proveedores"), problemas);
 			List<Cotizacion> cotizaciones = leerCotizaciones(hoja(libro, "Cotizaciones"), problemas);
 			log.info("leer-libro: {} comprobantes, {} saldos anteriores, {} proveedores, {} cotizaciones, {} problemas",
@@ -129,18 +129,18 @@ public class LeerLibroSkill implements Skill<Path, LibroCompras> {
 		return totalInformado;
 	}
 
-	private List<SaldoOctubre> leerSaldosAnteriores(Sheet hoja, List<String> problemas) {
+	private List<SaldoAnterior> leerSaldosAnteriores(Sheet hoja, List<String> problemas) {
 		int encabezado = filaDeEncabezado(hoja, "Fecha");
 		Map<String, Integer> col = columnas(hoja.getRow(encabezado));
-		List<SaldoOctubre> saldos = new ArrayList<>();
+		List<SaldoAnterior> saldos = new ArrayList<>();
 		for (int i = encabezado + 1; i <= hoja.getLastRowNum(); i++) {
 			Row fila = hoja.getRow(i);
 			if (valor(fila, col.get("fecha")) == null) {
 				continue;
 			}
 			try {
-				// La columna "Saldo" es una fórmula sin valor guardado: se calcula (SaldoOctubre.saldo()).
-				saldos.add(new SaldoOctubre(i + 1,
+				// La columna "Saldo" es una fórmula sin valor guardado: se calcula (SaldoAnterior.saldo()).
+				saldos.add(new SaldoAnterior(i + 1,
 						Fechas.desde(valor(fila, col.get("fecha")), periodo.minusMonths(1)).fecha(),
 						TipoComprobante.desde(texto(fila, col.get("tipo"))),
 						NumeroComprobante.desde(texto(fila, col.get("nro comprobante"))),

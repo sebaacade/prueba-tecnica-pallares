@@ -45,6 +45,7 @@ import ar.com.distribuidoraandina.conciliacion.modelo.FacturaCompras;
 import ar.com.distribuidoraandina.conciliacion.modelo.FacturaPagos;
 import ar.com.distribuidoraandina.conciliacion.modelo.ItemRevision;
 import ar.com.distribuidoraandina.conciliacion.modelo.MovimientoBanco.Cuenta;
+import ar.com.distribuidoraandina.conciliacion.modelo.Origen;
 import ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado;
 import ar.com.distribuidoraandina.conciliacion.modelo.ResultadoCompras;
 import ar.com.distribuidoraandina.conciliacion.modelo.ResultadoPagos;
@@ -133,7 +134,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		fila++;
 		texto(hoja.createRow(fila++), 0, "¿Están pagadas? (al " + cierre + ")", e.subtitulo);
 		Map<String, Integer> estadosPagos = new HashMap<>();
-		entrada.pagos().facturas().stream().filter(f -> !f.origen().equals("Mes siguiente"))
+		entrada.pagos().facturas().stream().filter(f -> f.origen() != Origen.MES_SIGUIENTE)
 				.forEach(f -> estadosPagos.merge(f.estado().texto(), 1, Integer::sum));
 		conteo(hoja, fila, estadosPagos, e);
 		hoja.setColumnWidth(0, 95 * 256);
@@ -141,11 +142,11 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	}
 
 	private void escribirPorProveedor(Sheet hoja, Estilos e, List<CuentaCorriente> cuentas, YearMonth periodo) {
-		String anterior = mes(periodo.minusMonths(1));
+		String inicio = dia(periodo.minusMonths(1).atEndOfMonth());
 		String cierre = dia(periodo.atEndOfMonth());
 		String siguiente = dia(periodo.plusMonths(1).atEndOfMonth());
-		encabezado(hoja, e, "Proveedor", "Deuda de " + anterior, "Facturado en " + mes(periodo), "Pagado en " + mes(periodo),
-				"Retenciones", "Deuda al " + cierre, "Pagado en " + mes(periodo.plusMonths(1)), "Deuda al " + siguiente);
+		encabezado(hoja, e, "Proveedor", "Saldo al " + inicio, "Compras de " + mes(periodo), "Pagos de " + mes(periodo),
+				"Retenciones", "Saldo al " + cierre, "Pagos de " + mes(periodo.plusMonths(1)), "Saldo al " + siguiente);
 		int fila = 1;
 		for (CuentaCorriente c : cuentas) {
 			Row r = hoja.createRow(fila++);
@@ -168,8 +169,8 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		pesos(total, 6, sumar(cuentas.stream().map(CuentaCorriente::pagadoMesSiguiente).toList()), e.pesosNegrita);
 		pesos(total, 7, sumar(cuentas.stream().map(CuentaCorriente::deudaAlMesSiguiente).toList()), e.pesosNegrita);
 		Row nota = hoja.createRow(fila + 2);
-		texto(nota, 0, "Deuda al " + cierre + " = deuda de " + anterior + " + facturado − pagado − retenciones. "
-				+ "Un número negativo es saldo a favor de la empresa (se pagó de más).", e.normal);
+		texto(nota, 0, "Saldo = lo que la empresa le debe al proveedor. Saldo al " + cierre + " = saldo al " + inicio
+				+ " + compras − pagos − retenciones. Un saldo negativo es a favor de la empresa (se pagó de más).", e.normal);
 		anchos(hoja, 38, 18, 20, 20, 15, 18, 20, 18);
 		terminar(hoja, 8, fila - 1);
 	}
@@ -186,8 +187,8 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		for (FacturaPagos f : facturas) {
 			String coincide;
 			String detalleCompra;
-			if (f.origen().equals("Octubre")) {
-				coincide = "— Es de " + mes(periodo.minusMonths(1));
+			if (f.origen() == Origen.MES_ANTERIOR) {
+				coincide = "— Saldo de " + mes(periodo.minusMonths(1));
 				detalleCompra = "";
 			}
 			else if (f.fila() > 0) {
@@ -259,7 +260,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	}
 
 	private void escribirParaRevisar(Sheet hoja, Estilos e, List<ItemRevision> revisar) {
-		encabezado(hoja, e, "N°", "Tema", "Proveedor", "Qué pasa", "Qué sugiere el sistema", "Decisión", "Comentario");
+		encabezado(hoja, e, "N°", "Dónde está el problema", "Proveedor", "Qué pasa", "Qué sugiere el sistema", "Decisión", "Comentario");
 		int fila = 1;
 		for (ItemRevision item : revisar) {
 			Row r = hoja.createRow(fila);
@@ -279,7 +280,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 			lista.setShowErrorBox(true);
 			hoja.addValidationData(lista);
 		}
-		anchos(hoja, 5, 11, 34, 70, 50, 24, 40);
+		anchos(hoja, 5, 22, 34, 70, 50, 24, 40);
 		terminar(hoja, 7, fila - 1);
 	}
 

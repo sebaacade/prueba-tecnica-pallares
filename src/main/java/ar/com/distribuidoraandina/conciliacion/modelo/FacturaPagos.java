@@ -6,13 +6,13 @@ import java.time.LocalDate;
 /**
  * Resultado de la pregunta 2 para una factura (o saldo de octubre).
  *
- * @param origen      "Noviembre", "Octubre" o "Sin registrar"
+ * @param origen      de dónde sale la deuda
  * @param cuitProveedor CUIT del padrón; vacío si no se pudo identificar
  * @param fila        fila en el libro (0 si no está en el libro)
  * @param importe     total de la factura, o saldo pendiente si es de octubre
  */
 public record FacturaPagos(
-		String origen,
+		Origen origen,
 		int fila,
 		LocalDate fecha,
 		TipoComprobante tipo,

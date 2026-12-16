@@ -1,6 +1,7 @@
 package ar.com.distribuidoraandina.conciliacion.orquestador;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,8 +24,6 @@ import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerComprobantesSki
 import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerLibroSkill;
 import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerRetencionesSkill;
 import ar.com.distribuidoraandina.conciliacion.skill.salida.GenerarExcelSkill;
-
-import java.util.List;
 
 /**
  * Orquestador determinístico (D08): llama a las skills siempre en el mismo orden
@@ -73,15 +72,15 @@ public class Orquestador implements CommandLineRunner {
 
 	@Override
 	public void run(String... args) {
-		Path datos = propiedades.carpetaDatos();
-		log.info("Conciliación de compras y pagos ({})", propiedades.mesDeCierre());
-		log.info("Datos de entrada: {}", datos.toAbsolutePath());
+		ConciliacionProperties p = propiedades;
+		log.info("Conciliación de compras y pagos ({})", p.mesDeCierre());
+		log.info("Datos de entrada: {}", p.carpetaDatos().toAbsolutePath());
 
-		LibroCompras libro = leerLibro.ejecutar(datos.resolve("libro_compras.xlsx"));
-		ExtractoBancario extracto = leerBanco.ejecutar(datos.resolve("banco/extracto_bancario.xlsx"));
-		List<Retencion> retenciones = leerRetenciones.ejecutar(datos.resolve("retenciones_practicadas.csv"));
+		LibroCompras libro = leerLibro.ejecutar(p.libro());
+		ExtractoBancario extracto = leerBanco.ejecutar(p.banco());
+		List<Retencion> retenciones = leerRetenciones.ejecutar(p.retenciones());
 		Comprobantes comprobantes = leerEscaneados.ejecutar(new LeerComprobanteEscaneadoSkill.Entrada(
-				leerComprobantes.ejecutar(datos.resolve("facturas")), datos.resolve("facturas")));
+				leerComprobantes.ejecutar(p.comprobantes()), p.comprobantes()));
 
 		ResultadoCompras compras = conciliarCompras.ejecutar(new ConciliarComprasSkill.Entrada(libro, comprobantes));
 		ResultadoPagos pagos = conciliarPagos.ejecutar(new ConciliarPagosSkill.Entrada(

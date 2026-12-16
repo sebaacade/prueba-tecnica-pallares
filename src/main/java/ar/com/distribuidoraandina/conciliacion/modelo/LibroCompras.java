@@ -11,7 +11,7 @@ import java.util.List;
  */
 public record LibroCompras(
 		List<FacturaLibro> facturas,
-		List<SaldoOctubre> saldosAnteriores,
+		List<SaldoAnterior> saldosAnteriores,
 		List<Proveedor> proveedores,
 		List<Cotizacion> cotizaciones,
 		BigDecimal totalInformado,

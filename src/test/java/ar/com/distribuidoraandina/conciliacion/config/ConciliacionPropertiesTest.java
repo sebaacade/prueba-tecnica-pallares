@@ -29,6 +29,13 @@ class ConciliacionPropertiesTest {
 		void laToleranciaEsUnPeso() {
 			assertThat(propiedades.tolerancia()).isEqualByComparingTo(BigDecimal.ONE);
 		}
+
+		@Test
+		void losArchivosYElModeloDeIaVienenDeLaConfiguracion() {
+			assertThat(propiedades.archivos()).isEqualTo(ConciliacionProperties.ARCHIVOS_DEL_ENUNCIADO);
+			assertThat(propiedades.libro()).isEqualTo(Path.of("data/libro_compras.xlsx"));
+			assertThat(propiedades.modeloIa()).isEqualTo("claude-opus-5-5");
+		}
 	}
 
 	@Nested

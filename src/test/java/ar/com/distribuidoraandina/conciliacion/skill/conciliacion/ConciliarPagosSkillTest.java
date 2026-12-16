@@ -89,7 +89,7 @@ class ConciliarPagosSkillTest {
 	@Test
 	void C13_R14_pagadaEnDiciembre_TransportesAndinos() {
 		FacturaPagos f = factura("ANDINOS", "0002-00017671");
-		assertThat(f.estado()).isEqualTo(EstadoPago.PAGADA_EN_DICIEMBRE);
+		assertThat(f.estado()).isEqualTo(EstadoPago.PAGADA_DESPUES_DEL_CIERRE);
 		assertThat(f.saldoAlCierre()).isEqualByComparingTo("19141355.78");
 		assertThat(f.saldoAlMesSiguiente()).isEqualByComparingTo("0");
 	}
@@ -128,7 +128,7 @@ class ConciliarPagosSkillTest {
 	@Test
 	void C22_R19_duplicadoEnElLibroSeCuentaUnaSolaVez() {
 		assertThat(resultado.facturas()).filteredOn(f -> f.numero().equals(NumeroComprobante.desde("0003-00021242")))
-				.extracting(FacturaPagos::estado).containsExactly(EstadoPago.PAGADA_EN_DICIEMBRE, EstadoPago.REVISAR);
+				.extracting(FacturaPagos::estado).containsExactly(EstadoPago.PAGADA_DESPUES_DEL_CIERRE, EstadoPago.REVISAR);
 	}
 
 	@Test

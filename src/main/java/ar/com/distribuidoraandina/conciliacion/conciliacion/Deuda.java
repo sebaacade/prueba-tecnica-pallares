@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import ar.com.distribuidoraandina.conciliacion.modelo.NumeroComprobante;
+import ar.com.distribuidoraandina.conciliacion.modelo.Origen;
 import ar.com.distribuidoraandina.conciliacion.modelo.Proveedor;
 import ar.com.distribuidoraandina.conciliacion.modelo.TipoComprobante;
 
@@ -21,7 +22,7 @@ class Deuda {
 		enum Clase { PAGO, RETENCION, NOTA_DE_CREDITO }
 	}
 
-	final String origen;
+	final Origen origen;
 	final int fila;
 	final LocalDate fecha;
 	final TipoComprobante tipo;
@@ -41,7 +42,7 @@ class Deuda {
 	final List<String> problemas = new ArrayList<>();
 	boolean esDuplicado;
 
-	Deuda(String origen, int fila, LocalDate fecha, TipoComprobante tipo, NumeroComprobante numero,
+	Deuda(Origen origen, int fila, LocalDate fecha, TipoComprobante tipo, NumeroComprobante numero,
 			Optional<Proveedor> proveedor, String nombreEnLibro, BigDecimal importe, BigDecimal neto,
 			BigDecimal sumaDeComponentes, Optional<BigDecimal> importeEnDolares) {
 		this.origen = origen;

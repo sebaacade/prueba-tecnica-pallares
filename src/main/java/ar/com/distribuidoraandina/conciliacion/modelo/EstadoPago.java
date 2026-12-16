@@ -4,7 +4,7 @@ package ar.com.distribuidoraandina.conciliacion.modelo;
 public enum EstadoPago {
 	PAGADA("✅ Pagada"),
 	PAGADA_CON_ACLARACION("🟡 Pagada, con aclaración"),
-	PAGADA_EN_DICIEMBRE("🟡 Pagada en diciembre"),
+	PAGADA_DESPUES_DEL_CIERRE("🟡 Pagada después del cierre"),
 	PAGADA_EN_PARTE("🟠 Pagada en parte"),
 	SIN_PAGAR("⬜ Sin pagar"),
 	REVISAR("🔴 Revisar pago"),
