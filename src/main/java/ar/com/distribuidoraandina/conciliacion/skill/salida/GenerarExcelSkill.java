@@ -148,7 +148,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 
 		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
 		for (String linea : List.of(
-				"\"Por proveedor\": cuánto se le debe a cada proveedor, desde el saldo que quedó de " + mes(periodo.minusMonths(1)) + " hasta lo pendiente hoy.",
+				"\"Por proveedor\": cuánto se le debe a cada proveedor, desde el saldo que quedó de " + mes(periodo.minusMonths(1)) + " hasta lo pendiente al " + siguiente + ".",
 				"\"Facturas\": una fila por factura (las de " + mes(periodo) + " y las de " + mes(periodo.minusMonths(1)) + " que seguían impagas), con dos controles: si coincide con su comprobante y si está pagada.",
 				"\"Pagos del banco\": cada pago a proveedores del extracto y a qué factura corresponde. Así aparecen también los pagos sin factura.",
 				"\"Para revisar\": lo que el sistema no pudo resolver con certeza. Ahí se elige la decisión.",
@@ -290,7 +290,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 			fecha(r, 0, p.movimiento().fecha(), e.fecha);
 			texto(r, 1, p.movimiento().concepto(), e.ajustado);
 			pesos(r, 2, p.movimiento().importe(), p.movimiento().cuenta() == Cuenta.DOLARES ? e.dolares : e.pesos);
-			texto(r, 3, p.proveedor().isEmpty() ? "¿?" : p.proveedor(), e.normal);
+			texto(r, 3, p.proveedor().isEmpty() ? "Sin identificar" : p.proveedor(), e.normal);
 			texto(r, 4, p.paga().isEmpty() ? "—" : p.paga(), e.ajustado);
 			estado(r, 5, p.estado(), e);
 			texto(r, 6, p.detalle(), e.ajustado);
@@ -304,7 +304,9 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		int fila = 1;
 		for (ItemRevision item : revisar) {
 			Row r = hoja.createRow(fila);
-			r.createCell(0).setCellValue(fila);
+			Cell numero = r.createCell(0);
+			numero.setCellValue(fila);
+			numero.setCellStyle(e.normal);
 			texto(r, 1, item.tema(), e.normal);
 			texto(r, 2, item.proveedor(), e.normal);
 			texto(r, 3, item.quePasa(), e.ajustado);
@@ -371,10 +373,6 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	}
 
 	/**
-	 * Todo texto se escribe como texto, nunca como fórmula. Si empieza con =, +, - o @ se marca además
-	 * con "prefijo de comilla", para que Excel no lo interprete aunque se edite la celda (D24).
-	 */
-	/**
 	 * Escribe un estado: el color de la celda sale del símbolo, y el símbolo no se escribe,
 	 * porque varios programas muestran los emojis sin color y todos se ven iguales (D18).
 	 */
@@ -383,6 +381,10 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		texto(fila, columna, sinSimbolo, e.estado(valor));
 	}
 
+	/**
+	 * Todo texto se escribe como texto, nunca como fórmula. Si empieza con =, +, - o @ se marca además
+	 * con "prefijo de comilla", para que Excel no lo interprete aunque se edite la celda (D24).
+	 */
 	private static void texto(Row fila, int columna, String valor, CellStyle estilo) {
 		Cell celda = fila.createCell(columna);
 		celda.setCellValue(valor == null ? "" : valor);

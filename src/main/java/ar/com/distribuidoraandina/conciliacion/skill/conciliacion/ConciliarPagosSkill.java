@@ -54,7 +54,7 @@ public class ConciliarPagosSkill implements Skill<ConciliarPagosSkill.Entrada, R
 	@Override
 	public ResultadoPagos ejecutar(Entrada entrada) {
 		LocalDate cierre = propiedades.periodo().atEndOfMonth();
-		ResultadoPagos resultado = new MotorDePagos(entrada.libro(), propiedades.tolerancia(), cierre)
+		ResultadoPagos resultado = new MotorDePagos(entrada.libro(), propiedades.tolerancia(), cierre, propiedades.nombreEmpresa())
 				.conciliar(entrada.extracto(), entrada.retenciones(), entrada.comprobantesSinRegistrar(), entrada.comprobantes());
 		BigDecimal deuda = resultado.cuentas().stream().map(c -> c.deudaAlCierre()).reduce(BigDecimal.ZERO, BigDecimal::add);
 		log.info("conciliar-pagos: {} facturas, {} pagos, {} para revisar; deuda total al {}: {}",

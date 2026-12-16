@@ -27,7 +27,7 @@
 | **Ley 25413** | Impuesto a los débitos y créditos bancarios | "IMP. LEY 25413" |
 | **TC BNA vendedor** | Tipo de cambio del Banco Nación al que se vende la divisa | Hoja "Cotizaciones" |
 | **Pago a cuenta** | Pago parcial anticipado de una factura | Papelera Oct 7917: 645.013,50 |
-| **Saldo con un proveedor** | Lo que la empresa le debe. Si es negativo, es a favor de la empresa (se le pagó de más) | Columna "Saldo al 30/11" |
+| **Saldo con un proveedor** | Lo que Distribuidora Andina le debe al proveedor. Si es negativo, se le pagó de más | Columna "Saldo al 30/11" |
 | **Cuenta corriente del proveedor** | La cuenta del saldo: saldo al inicio + compras − pagos − retenciones = saldo al cierre | Hoja "Por proveedor" |
 | **Remito** | Documento que acompaña la entrega de mercadería. No es una factura y no va al libro IVA | `FIR_23502.pdf` |
 | **Débito / crédito bancario** | Débito = plata que **sale** de nuestra cuenta (pagos). Crédito = plata que **entra** (cobros de nuestros clientes) | Los pagos a proveedores son débitos |

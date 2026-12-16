@@ -75,13 +75,13 @@ Cada factura tiene **dos estados**, uno por cada pregunta del enunciado.
 | ⬜ Sin pagar | Sin pagos |
 | 🔴 Revisar pago | Diferencia de $ 1 o más, pago duplicado, total del libro mal, o cualquier caso dudoso (R10, R13, R99) |
 | ✅ Nota de crédito aplicada | La NC se descontó de un pago |
-| ⬜ Nota de crédito sin aplicar | La NC todavía no se usó: es saldo a favor de la empresa |
+| ⬜ Nota de crédito sin aplicar | La NC todavía no se usó: es saldo a favor de Distribuidora Andina (el proveedor se lo debe) |
 
 ## El Excel de salida (D18)
 
 | Hoja | Columnas |
 |---|---|
-| **Resumen** | Cómo leer el Excel · saldo con proveedores al cierre · pagos posteriores · pendiente de pago al final del mes siguiente · casos para revisar · conteo de cada estado |
+| **Resumen** | Saldo con proveedores al cierre · pagos posteriores · pendiente de pago al final del mes siguiente · casos para revisar · conteo de cada estado · cómo leer el Excel |
 | **Por proveedor** | Proveedor · Saldo al inicio · Compras · Pagos · Retenciones (las tres con el rango de fechas del mes) · Saldo al cierre · Pagos del mes siguiente (con su rango) · Pendiente al final del mes siguiente (no incluye compras de ese mes). Con una fila de TOTAL. Las fechas y los meses de los encabezados se calculan a partir del mes que se cierra |
 | **Facturas** | Fecha · Proveedor · Factura · Importe · ¿Coincide con el comprobante? · ¿Está pagada? · Detalle |
 | **Pagos del banco** | Fecha · Concepto bancario · Importe · Proveedor · Factura que cancela · Estado · Detalle |

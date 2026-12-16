@@ -18,7 +18,7 @@ Las reglas de **conciliación** (qué verifica el sistema) están en `06-REGLAS-
 2. **Cada skill implementa `Skill<E, S>`**, hace una sola cosa y tiene su test.
 3. **Cada skill tiene su `skills/<nombre>/SKILL.md`** con el contrato: qué recibe, qué devuelve y qué reglas aplica. Si cambia el contrato, el `SKILL.md` se actualiza en el mismo commit. `SkillsDocumentadasTest` falla si falta alguno (D10).
 4. **Tests con los datos reales:** cada caso de `03-DATOS.md` § Casos verificados (C01 a C23) es un test.
-5. **Nada fijo en el código:** carpetas, mes, tolerancia, nombres de archivo y modelo de IA van en `application.yml` o como argumentos (D15).
+5. **Nada fijo en el código:** carpetas, mes, tolerancia, nombres de archivo, CUIT y nombre de la empresa, y modelo de IA van en `application.yml` o como argumentos (D15).
 6. **Un error no frena todo:** si un archivo no se puede leer, se informa y el proceso sigue con el resto.
 7. **Logs claros:** cada skill informa qué leyó o resolvió y cuántos problemas encontró.
 8. **El Excel no tiene fórmulas,** y los textos que vienen de los datos se escriben como texto (D24).

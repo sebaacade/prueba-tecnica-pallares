@@ -142,7 +142,7 @@ Cada caso se comprobó a mano con un script y después se convirtió en un **tes
 | C07 | Logística FA 0004-00006998 − NC 0004-00022251 | 750.828,09 − 134.718,68 = **616.109,41** (24/11) | Pago neto de nota de crédito |
 | C08 | Transportes Andinos FA 11285 + 6079 + 20220 | 937.971,37 + 1.028.381,29 + 323.363,92 = **2.289.716,58** (24/11) | Un pago para 3 facturas |
 | C09 | Maderera Oct 0002-00004411 − NC 0001-00003301 | 2.456.293 − 142.004,39 = **2.314.288,61** (10/11) | Factura de octubre neta de NC de noviembre |
-| C10 | Imprenta Gráfica Oct 0003-00001890 | 3.008.472 − 1.203.388,80 (a cuenta) = **1.805.083,20** (16/11) | Saldo de octubre |
+| C10 | Imprenta Gráfica Oct 0003-00001890 | 3.008.472 − 1.203.388,80 (a cuenta) = **1.805.083,20** (16/11) | Saldo de una factura de octubre pagada a cuenta |
 | C11 | Seguridad Integral FA 0005-00023516 | Neto + IVA = 1.376.775,51 = pagado (11/12); el libro dice 1.736.775,51 | Error de tipeo en el libro |
 | C12 | Distrib. Eléctrica Oct 0001-00010555 | 2.717.524 / 2 = **1.358.762** (16/11) | Pago parcial 50 %, queda saldo |
 | C13 | Transportes Andinos FA 0002-00017671 | 19.141.355,78 pagado el **01/12** | Pendiente al 30/11, pagada en diciembre |

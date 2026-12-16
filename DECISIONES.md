@@ -4,8 +4,8 @@ Conciliación de compras y pagos de Distribuidora Andina S.A., cierre de noviemb
 
 ## En un minuto
 
-- **Pregunta 1: ¿el libro coincide con los comprobantes?** De 63 registros, 48 coinciden (6 con una aclaración), 7 no coinciden y 8 no tienen comprobante legible. Además aparecieron comprobantes que no están en el libro.
-- **Pregunta 2: ¿qué se pagó y qué se debe?** Los 86 pagos a proveedores del banco quedaron asignados a sus facturas o explicados, salvo 2 que no corresponden a ninguna. El saldo con proveedores al 30/11 es **$ 106.645.575,42**; en diciembre se pagaron $ 98.319.476,18 y quedan **$ 8.326.099,24** pendientes, abiertos por proveedor.
+- **Pregunta 1: ¿el libro coincide con los comprobantes?** De 63 registros, 48 coinciden (6 con una aclaración), 7 no coinciden y 8 no tienen comprobante legible. Además apareció 1 comprobante que no está en el libro, y otros que no corresponde registrar (un remito, uno de otra empresa y uno de diciembre).
+- **Pregunta 2: ¿qué se pagó y qué se debe?** Los 86 movimientos con proveedores del banco quedaron asignados a sus facturas o explicados, salvo 2 que no corresponden a ninguna. El saldo con proveedores al 30/11 es **$ 106.645.575,42**; en diciembre se pagaron $ 98.319.476,18 y quedan **$ 8.326.099,24** pendientes, abiertos por proveedor.
 - **Lo dudoso no se adivina:** 25 casos van a la hoja "Para revisar", con la explicación y una sugerencia, y el contador decide.
 - Cada explicación del Excel cita su regla (por ejemplo "(R05)"), y hay **111 tests** con los datos reales.
 
@@ -74,10 +74,10 @@ Cada decisión tiene un ID que el código y los documentos citan. Por eso **los 
 *Por qué:* es lo que pasaría en producción. Por eso solo salen del equipo las imágenes de los 7 escaneos, y solo si hay clave (D11). También por eso el sistema nunca completa un dato faltante: lo marca.
 
 **D06. Los movimientos de diciembre se usan para seguir lo pendiente del cierre, no para cambiarlo.**
-El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se informa como "🟡 Pagada después del cierre" y en la columna "Pagos de diciembre".
+El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se informa como "🟡 Pagada después del cierre" y en la columna "Pagos (01/12 al 31/12)" de la hoja "Por proveedor".
 *Por qué:* el cierre es al 30/11, pero el contador necesita saber qué deuda ya se pagó, para no pagarla dos veces.
 
-**D15. La carpeta de datos, el mes, la tolerancia, los nombres de archivo y el modelo de IA se configuran** en `application.yml` o con argumentos. Nada de eso está fijo en el código de la aplicación (los tests usan un atajo con los valores del enunciado).
+**D15. La carpeta de datos, el mes, la tolerancia, los nombres de archivo, los datos de la empresa (CUIT y nombre) y el modelo de IA se configuran** en `application.yml` o con argumentos. Nada de eso está fijo en el código de la aplicación (los tests usan un atajo con los valores del enunciado).
 *Por qué:* el mismo programa sirve para el cierre del mes siguiente.
 
 **D23. `data/` está incluido en el repositorio.**

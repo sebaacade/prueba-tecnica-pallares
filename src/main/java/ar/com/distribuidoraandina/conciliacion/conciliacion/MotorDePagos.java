@@ -60,15 +60,17 @@ public class MotorDePagos {
 	private final Padron padron;
 	private final BigDecimal tolerancia;
 	private final LocalDate cierre;
+	private final String empresa;
 	private final List<Deuda> deudas = new ArrayList<>();
 	private final List<PagoConciliado> pagos = new ArrayList<>();
 	private final List<PagoSuelto> pagosSueltos = new ArrayList<>();
 	private final List<ItemRevision> revisar = new ArrayList<>();
 
-	public MotorDePagos(LibroCompras libro, BigDecimal tolerancia, LocalDate cierre) {
+	public MotorDePagos(LibroCompras libro, BigDecimal tolerancia, LocalDate cierre, String empresa) {
 		this.padron = new Padron(libro.proveedores());
 		this.tolerancia = tolerancia;
 		this.cierre = cierre;
+		this.empresa = empresa;
 		for (SaldoAnterior s : libro.saldosAnteriores()) {
 			Deuda d = new Deuda(Origen.MES_ANTERIOR, s.fila(), s.fecha(), s.tipo(), s.numero(), padron.deFactura(s.cuit(), s.proveedor()),
 					s.proveedor(), s.saldo(), BigDecimal.ZERO, s.saldo(), Optional.empty());
@@ -379,7 +381,7 @@ public class MotorDePagos {
 		}
 		Deuda f = candidatas.getFirst();
 		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, f.saldo(),
-				dia(m.fecha()) + ": pago de USD " + Formato.numero(m.importe()) + " desde la caja de ahorro en dólares (R24)"));
+				dia(m.fecha()) + ": USD " + Formato.numero(m.importe()) + " desde la caja de ahorro en dólares (R24)"));
 		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "✅ Coincide", "pago en dólares (R24)"));
 	}
 
@@ -401,17 +403,18 @@ public class MotorDePagos {
 					f.aclaraciones.add("redondeo: se pagó " + pesos(diferencia.abs()) + (diferencia.signum() < 0 ? " de menos" : " de más") + " (R10)");
 				}
 			}
-			f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, monto, dia(m.fecha()) + ": pago " + pesos(monto) + varias));
+			f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, monto, dia(m.fecha()) + ": " + pesos(monto) + varias));
 		}
 		String estado = diferencia.signum() != 0 ? "🟡 Redondeo de " + pesos(diferencia.abs()) : "✅ Coincide";
 		pagos.add(pago(m, proveedor.razonSocial(), etiquetas(combinacion), estado,
-				combinacion.size() > 1 ? "cancela " + combinacion.size() + " comprobantes (R08)" : "importe exacto (R05)"));
+				combinacion.size() > 1 ? "cancela " + combinacion.size() + " comprobantes (R08)"
+						: diferencia.signum() != 0 ? "diferencia menor a la tolerancia: se toma como redondeo (R10)" : "importe exacto (R05)"));
 	}
 
 	/** Reglas R09 y R10: el pago no llega al total de la factura. */
 	private void aplicarParcial(MovimientoBanco m, Proveedor proveedor, Deuda f) {
 		BigDecimal falta = f.saldo().subtract(m.importe());
-		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, m.importe(), dia(m.fecha()) + ": pago " + pesos(m.importe())));
+		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, m.importe(), dia(m.fecha()) + ": " + pesos(m.importe())));
 		if (falta.compareTo(f.importe.multiply(DIFERENCIA_CHICA)) < 0) {
 			f.problemas.add("se pagó " + pesos(falta) + " menos que la factura (R10)");
 			pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🔴 Diferencia de " + pesos(falta), "se pagó de menos (R10)"));
@@ -427,7 +430,7 @@ public class MotorDePagos {
 
 	/** Regla R04: lo pagado es neto + IVA, distinto del total que registró el libro. */
 	private void aplicarConTotalMalTipeado(MovimientoBanco m, Proveedor proveedor, Deuda f) {
-		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, m.importe(), dia(m.fecha()) + ": pago " + pesos(m.importe())));
+		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, m.importe(), dia(m.fecha()) + ": " + pesos(m.importe())));
 		boolean segunComprobante = f.totalSegunComprobante.filter(t -> cerca(t, m.importe())).isPresent();
 		String fuente = segunComprobante ? "el total del comprobante" : "neto + IVA";
 		f.problemas.add("se pagó " + fuente + " (" + pesos(m.importe()) + "); el libro registró " + pesos(f.importe) + " (R04)");
@@ -458,7 +461,7 @@ public class MotorDePagos {
 			pagosSueltos.add(new PagoSuelto(proveedor, m.fecha(), m.importe()));
 		}
 		pagos.add(pago(m, nombre, "", "🔴 Pago sin factura", quePasa));
-		revisar.add(new ItemRevision(ItemRevision.BANCO, proveedor == null ? "¿?" : nombre,
+		revisar.add(new ItemRevision(ItemRevision.BANCO, proveedor == null ? "Sin identificar" : nombre,
 				dia(m.fecha()) + " \"" + m.concepto() + "\" por " + pesos(m.importe()) + ". " + quePasa, sugerencia));
 	}
 
@@ -508,7 +511,7 @@ public class MotorDePagos {
 
 	private List<FacturaPagos> facturas() {
 		activas().stream().filter(d -> estado(d) == EstadoPago.NC_SIN_APLICAR).forEach(nc -> revisar.add(new ItemRevision(ItemRevision.BANCO, nc.nombre(),
-				"La " + nc.etiquetaCorta() + " por " + pesos(nc.saldo().abs()) + " no se descontó de ningún pago: es saldo a favor de la empresa",
+				"La " + nc.etiquetaCorta() + " por " + pesos(nc.saldo().abs()) + " no se descontó de ningún pago: es saldo a favor de " + empresa + " (el proveedor se lo debe)",
 				"Descontarla del próximo pago o pedir la devolución")));
 		return deudas.stream().map(d -> {
 			EstadoPago estado = estado(d);

@@ -300,7 +300,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 						"La " + etiqueta + " por " + pesos(c.total()) + " está a nombre de otra empresa (CUIT " + c.receptor().get() + ")",
 						"No registrarla; devolverla al proveedor"));
 				return new ComprobanteSinRegistro(c, nombre, EstadoComprobante.NO_SE_REGISTRA,
-						"está a nombre de otra empresa (CUIT " + c.receptor().get() + "): no es un comprobante de esta empresa");
+						"está a nombre de otra empresa (CUIT " + c.receptor().get() + "): no es un comprobante de " + propiedades.nombreEmpresa());
 			}
 			FacturaLibro comoRegistro = comoRegistro(c, nombre);
 			if (YearMonth.from(c.fecha()).isAfter(periodo)) {

@@ -35,7 +35,7 @@ CLAUDE.md                  este archivo
 data/                      datos de entrada (solo lectura)
 salida/                    el Excel generado
 skills/<nombre>/SKILL.md   contrato de cada skill (en la de IA, también el prompt)
-src/main/resources/application.yml   configuración: carpetas, mes, tolerancia, archivos, modelo de IA
+src/main/resources/application.yml   configuración: carpetas, mes, tolerancia, archivos, CUIT y nombre de la empresa, modelo de IA
 src/main/java/ar/com/distribuidoraandina/conciliacion/
   orquestador/             Orquestador: llama a las skills en orden
   skill/lectura/           leer-libro, leer-banco, leer-retenciones, leer-comprobantes, leer-comprobante-escaneado
