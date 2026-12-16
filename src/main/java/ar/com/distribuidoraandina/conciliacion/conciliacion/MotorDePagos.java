@@ -380,7 +380,7 @@ public class MotorDePagos {
 		Deuda f = candidatas.getFirst();
 		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, f.saldo(),
 				dia(m.fecha()) + ": pago de USD " + Formato.numero(m.importe()) + " desde la caja de ahorro en dólares (R24)"));
-		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "✅", "pago en dólares (R24)"));
+		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "✅ Coincide", "pago en dólares (R24)"));
 	}
 
 	/** Reglas R05, R08 y R10: aplica un pago a una o varias facturas (y NC) que suman su importe. */
@@ -403,7 +403,7 @@ public class MotorDePagos {
 			}
 			f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, monto, dia(m.fecha()) + ": pago " + pesos(monto) + varias));
 		}
-		String estado = diferencia.signum() != 0 ? "🟡 Redondeo de " + pesos(diferencia.abs()) : "✅";
+		String estado = diferencia.signum() != 0 ? "🟡 Redondeo de " + pesos(diferencia.abs()) : "✅ Coincide";
 		pagos.add(pago(m, proveedor.razonSocial(), etiquetas(combinacion), estado,
 				combinacion.size() > 1 ? "cancela " + combinacion.size() + " comprobantes (R08)" : "importe exacto (R05)"));
 	}

@@ -82,14 +82,14 @@ Cada factura tiene **dos estados**, uno por cada pregunta del enunciado.
 | Hoja | Columnas |
 |---|---|
 | **Resumen** | Cómo leer el Excel · saldo con proveedores al cierre · pagos posteriores · pendiente de pago al final del mes siguiente · casos para revisar · conteo de cada estado |
-| **Por proveedor** | Proveedor · Saldo al inicio · Compras del mes · Pagos del mes · Retenciones · Saldo al cierre · Pagos del mes siguiente · Pendiente al final del mes siguiente (no incluye compras de ese mes). Con una fila de TOTAL. Las fechas y los meses de los encabezados se calculan a partir del mes que se cierra |
+| **Por proveedor** | Proveedor · Saldo al inicio · Compras · Pagos · Retenciones (las tres con el rango de fechas del mes) · Saldo al cierre · Pagos del mes siguiente (con su rango) · Pendiente al final del mes siguiente (no incluye compras de ese mes). Con una fila de TOTAL. Las fechas y los meses de los encabezados se calculan a partir del mes que se cierra |
 | **Facturas** | Fecha · Proveedor · Factura · Importe · ¿Coincide con el comprobante? · ¿Está pagada? · Detalle |
 | **Pagos del banco** | Fecha · Cómo aparece en el banco · Importe · Proveedor · Paga la factura · Estado · Detalle |
-| **Para revisar** | N° · Dónde está el problema (Libro vs. comprobante / Banco / Retención) · Proveedor · Qué pasa · Qué sugiere el sistema · Decisión (lista desplegable) · Comentario |
+| **Para revisar** | N° · Dónde está el problema (Libro vs. comprobante / Banco / Retención) · Proveedor · Qué pasa · Sugerencia del sistema · Decisión (lista desplegable) · Comentario |
 
 Formato:
 - encabezado fijo, filtros y anchos ajustados;
-- color solo en las columnas de estado;
+- el estado se muestra con el color de la celda, sin el emoji (algunos programas los muestran sin color); en este documento los emojis son solo notación;
 - montos como números con formato `$`;
 - ninguna fórmula (D24).
 

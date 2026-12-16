@@ -116,8 +116,12 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		fila++;
 		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
 		texto(hoja.createRow(fila++), 0, "• \"Por proveedor\": el saldo con cada proveedor. \"Facturas\": si cada factura coincide con su comprobante y si está pagada. \"Pagos del banco\": a qué factura corresponde cada pago.", e.normal);
-		texto(hoja.createRow(fila++), 0, "• Colores: ✅ bien · 🟡 bien, con una aclaración · 🟠 pagada en parte · 🔴 hay que revisar · ⚫ falta el comprobante · ⬜ todavía sin pagar o sin aplicar · — no corresponde.", e.normal);
 		texto(hoja.createRow(fila++), 0, "• Lo que el sistema no pudo resolver con certeza está en \"Para revisar\": ahí se elige la decisión. Cada explicación cita su regla (R05, R10…).", e.normal);
+		texto(hoja.createRow(fila++), 0, "• El color de la celda indica el estado:", e.normal);
+		for (String color : List.of("✅ Verde: bien", "🟡 Amarillo: bien, con una aclaración", "🟠 Naranja: pagada en parte",
+				"🔴 Rojo: hay que revisar", "⚫ Gris: falta el comprobante", "Sin color: sin pagar, o no corresponde")) {
+			estado(hoja.createRow(fila++), 0, color, e);
+		}
 		fila++;
 		fila = renglon(hoja, fila, "Saldo con proveedores al " + cierre, deudaAlCierre, e.normal, e.pesos);
 		fila = renglon(hoja, fila, "Pagos posteriores al cierre (hasta el " + siguiente + ")", pagadoDespues, e.normal, e.pesos);
@@ -146,8 +150,11 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		String inicio = dia(periodo.minusMonths(1).atEndOfMonth());
 		String cierre = dia(periodo.atEndOfMonth());
 		String siguiente = dia(periodo.plusMonths(1).atEndOfMonth());
-		encabezado(hoja, e, "Proveedor", "Saldo al " + inicio, "Compras de " + mes(periodo), "Pagos de " + mes(periodo),
-				"Retenciones", "Saldo al " + cierre, "Pagos de " + mes(periodo.plusMonths(1)), "Pendiente al " + siguiente);
+		String desde = dia(periodo.atDay(1));
+		String desdeSiguiente = dia(periodo.plusMonths(1).atDay(1));
+		encabezado(hoja, e, "Proveedor", "Saldo al " + inicio, "Compras (" + desde + " al " + cierre + ")", "Pagos (" + desde + " al " + cierre + ")",
+				"Retenciones (" + desde + " al " + cierre + ")", "Saldo al " + cierre, "Pagos (" + desdeSiguiente + " al " + siguiente + ")",
+				"Pendiente al " + siguiente);
 		int fila = 1;
 		for (CuentaCorriente c : cuentas) {
 			Row r = hoja.createRow(fila++);
@@ -173,7 +180,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		texto(nota, 0, "Saldo = lo que la empresa le debe al proveedor. Saldo al " + cierre + " = saldo al " + inicio
 				+ " + compras − pagos − retenciones. Pendiente al " + siguiente + " = saldo al " + cierre + " − pagos de " + mes(periodo.plusMonths(1))
 				+ " (no incluye compras de " + mes(periodo.plusMonths(1)) + "). Un saldo negativo es a favor de la empresa (se pagó de más).", e.normal);
-		anchos(hoja, 38, 18, 20, 20, 15, 18, 20, 18);
+		anchos(hoja, 38, 17, 22, 22, 22, 18, 22, 18);
 		terminar(hoja, 8, fila - 1);
 	}
 
@@ -227,8 +234,8 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		texto(r, 1, proveedor, e.normal);
 		texto(r, 2, factura, e.normal);
 		pesos(r, 3, importe, e.pesos);
-		texto(r, 4, coincide, e.estado(coincide));
-		texto(r, 5, pagada, e.estado(pagada));
+		estado(r, 4, coincide, e);
+		estado(r, 5, pagada, e);
 		texto(r, 6, detalle, e.ajustado);
 		return fila + 1;
 	}
@@ -254,7 +261,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 			pesos(r, 2, p.movimiento().importe(), p.movimiento().cuenta() == Cuenta.DOLARES ? e.dolares : e.pesos);
 			texto(r, 3, p.proveedor().isEmpty() ? "¿?" : p.proveedor(), e.normal);
 			texto(r, 4, p.paga().isEmpty() ? "—" : p.paga(), e.ajustado);
-			texto(r, 5, p.estado(), e.estado(p.estado()));
+			estado(r, 5, p.estado(), e);
 			texto(r, 6, p.detalle(), e.ajustado);
 		}
 		anchos(hoja, 11, 44, 16, 34, 30, 30, 60);
@@ -262,7 +269,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	}
 
 	private void escribirParaRevisar(Sheet hoja, Estilos e, List<ItemRevision> revisar) {
-		encabezado(hoja, e, "N°", "Dónde está el problema", "Proveedor", "Qué pasa", "Qué sugiere el sistema", "Decisión", "Comentario");
+		encabezado(hoja, e, "N°", "Dónde está el problema", "Proveedor", "Qué pasa", "Sugerencia del sistema", "Decisión", "Comentario");
 		int fila = 1;
 		for (ItemRevision item : revisar) {
 			Row r = hoja.createRow(fila);
@@ -298,7 +305,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	private static int conteo(Sheet hoja, int fila, Map<String, Integer> estados, Estilos e) {
 		for (Map.Entry<String, Integer> estado : estados.entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
 			Row r = hoja.createRow(fila++);
-			texto(r, 0, estado.getKey(), e.estado(estado.getKey()));
+			estado(r, 0, estado.getKey(), e);
 			r.createCell(1).setCellValue(estado.getValue());
 		}
 		return fila;
@@ -329,6 +336,15 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	 * Todo texto se escribe como texto, nunca como fórmula. Si empieza con =, +, - o @ se marca además
 	 * con "prefijo de comilla", para que Excel no lo interprete aunque se edite la celda (D24).
 	 */
+	/**
+	 * Escribe un estado: el color de la celda sale del símbolo, y el símbolo no se escribe,
+	 * porque varios programas muestran los emojis sin color y todos se ven iguales (D18).
+	 */
+	private static void estado(Row fila, int columna, String valor, Estilos e) {
+		String sinSimbolo = valor == null ? "" : valor.replaceFirst("^(✅|🟡|🟠|🔴|⚫|⬜)\\s*", "");
+		texto(fila, columna, sinSimbolo, e.estado(valor));
+	}
+
 	private static void texto(Row fila, int columna, String valor, CellStyle estilo) {
 		Cell celda = fila.createCell(columna);
 		celda.setCellValue(valor == null ? "" : valor);

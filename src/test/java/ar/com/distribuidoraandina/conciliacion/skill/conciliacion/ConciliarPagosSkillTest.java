@@ -132,7 +132,7 @@ class ConciliarPagosSkillTest {
 	@Test
 	void C15_R12_transferenciaRechazadaNoCuenta_Telecom() {
 		assertThat(resultado.pagos()).filteredOn(p -> p.movimiento().importe().compareTo(new BigDecimal("2065733.67")) == 0)
-				.extracting(PagoConciliado::estado).containsExactly("— No cuenta", "— No cuenta", "✅");
+				.extracting(PagoConciliado::estado).containsExactly("— No cuenta", "— No cuenta", "✅ Coincide");
 	}
 
 	@Test

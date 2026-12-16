@@ -230,7 +230,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 			List<String> partes = new ArrayList<>(diferencias);
 			partes.addAll(aclaraciones);
 			if (partes.isEmpty()) {
-				partes.add("CUIT, tipo, número, fecha, neto, IVA y total coinciden (R04)");
+				partes.add("coincide en todos los campos (R04)");
 			}
 			partes.addAll(c.avisos());
 			return new FacturaCompras(f.fila(), estado, String.join("; ", partes), c.archivo());

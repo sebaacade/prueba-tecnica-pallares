@@ -223,8 +223,8 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 *Por qué:* el contador ve todo lo de una factura en un solo lugar.
 
 **D18. Un Excel de 5 hojas, pensado para alguien no técnico.**
-- Pocas columnas, con nombres contables.
-- Color solo en las columnas de estado.
+- Pocas columnas, con nombres contables, y los rangos de fechas en los encabezados (por ejemplo "Pagos (01/11 al 30/11)"), calculados a partir del mes.
+- El estado se distingue por el **color de la celda**, solo en las columnas de estado. En los documentos se usan emojis (✅ 🟡 🟠 🔴 ⚫) como notación, pero en el Excel no se escriben, porque varios programas (ONLYOFFICE, por ejemplo) los muestran sin color y todos se ven iguales.
 - Encabezado fijo y filtros.
 - Montos como números con formato `$`, para que se puedan sumar.
 
@@ -288,6 +288,11 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 - Propuso validar CUITs con el dígito verificador. Al probarlo con un script, casi ningún CUIT de los datos lo cumplía (D25).
 - Escribió en la documentación que los tests usaban *mocks* (objetos falsos), y no era cierto. También dejó fijo en el código el nombre del modelo de IA. Las dos cosas se encontraron en una revisión final que comparó la documentación con el código, y se corrigieron.
 - Dos tests propios estaban mal: uno buscaba un proveedor por el comienzo del nombre, y otro probaba una diferencia que entraba en la tolerancia. Los tests lo mostraron y se corrigieron sin tocar la lógica.
+
+**Revisión en frío con un segundo agente.** Al terminar, se le pidió a un agente nuevo, sin el contexto de la conversación, que revisara el repositorio como lo haría un evaluador y que comparara la documentación con el código. Encontró unas 20 inconsistencias, y se corrigieron todas. Por ejemplo:
+- una columna "Saldo al 31/12" que en realidad era lo pendiente de pago de la deuda de noviembre;
+- un estado documentado que no existía en el código;
+- una regla (R06) sin test.
 
 **Cómo se evitó que la IA inventara:**
 - Antes de programar cada parte, la IA miró los datos reales con scripts, en vez de suponer formatos.
