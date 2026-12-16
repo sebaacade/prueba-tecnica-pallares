@@ -15,3 +15,5 @@
 **Tests (sin llamar a la API, con mock):** sin key → revisión manual; respuesta válida → aceptada; respuesta con total inconsistente → A revisar; CUIT que no está en el padrón → A revisar.
 
 **Terminada cuando:** tests verdes + una corrida real con key verificada a mano contra las imágenes.
+
+> **Nota de cierre:** se terminó con los tests de la validación (R23) en verde. La corrida real con clave **quedó pendiente**, porque no había una clave disponible. Está declarado en `DECISIONES.md` (D28).

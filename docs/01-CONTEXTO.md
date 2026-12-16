@@ -29,5 +29,4 @@ Estudio Pallares y Asociados. La entrega es el link a un repo **público** de Gi
 ## Lo que esto significa en la práctica
 
 - El "usuario final" es un contador, no un programador. El Excel tiene que ser **autoexplicativo**: qué está bien, qué hay que mirar y por qué.
-- Los datos están armados con **trampas a propósito** (ver `03-DATOS.md`). La evaluación seguramente mira cuántas detecta la solución y cómo las explica.
-- DECISIONES.md pesa tanto como el código: muestra criterio.
+- Los datos traen los problemas de un cierre real: errores de tipeo, formatos mezclados, pagos parciales, comprobantes faltantes (ver `03-DATOS.md`). La solución tiene que detectarlos y explicarlos, no solo sumar.

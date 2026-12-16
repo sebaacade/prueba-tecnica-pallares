@@ -6,7 +6,7 @@
 
 **Entrada:** ruta del xlsx. **Salida:** lista de `MovimientoBanco` (fecha, concepto completo, referencia, débito/crédito, cuenta, moneda, tipo).
 
-**Trampas que tiene que cubrir:**
+**Casos difíciles que tiene que cubrir:**
 - Encabezado en la fila 7; ignorar SALDO ANTERIOR, encabezados repetidos y SALDO TRANSPORTADO.
 - **Filas partidas**: una fila sin fecha ni importes continúa el concepto de la anterior → unir.
 - Clasificar débitos: pago a proveedor (5 formatos), impuesto, comisión, sueldos, plazo fijo, débito automático de servicio.

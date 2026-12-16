@@ -4,7 +4,7 @@
 
 **Lee antes:** `../03-DATOS.md` § 2.
 
-**Trampas:**
+**Casos difíciles:**
 - Dos formatos de PDF: AFIP estándar y uno simple (montos sin separador de miles: `728148,07`).
 - **El CUIT del emisor es el primero; el segundo es el de Distribuidora Andina** (receptor).
 - Multipágina: el total está en la última hoja; ignorar las líneas "Transporte".

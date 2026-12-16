@@ -6,7 +6,7 @@
 
 **Entrada:** ruta del xlsx. **Salida:** comprobantes de noviembre, pendientes de octubre, padrón de proveedores, cotizaciones USD.
 
-**Trampas que tiene que cubrir:**
+**Casos difíciles que tiene que cubrir:**
 - Encabezado en la fila 5; ignorar títulos y filas de SUBTOTAL/TOTAL.
 - Fechas: fecha real, texto `yyyy-mm-dd` y texto `dd/mm/yyyy` (`11/05/2026` → 5 de noviembre: el libro es de noviembre).
 - Totales como texto: `$ 1.917.992,75`, `(537.611,37)` → negativo.

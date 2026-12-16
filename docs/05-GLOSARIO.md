@@ -9,7 +9,7 @@
 | **Neto gravado** | El importe sin IVA | Química FA 6312: 1.985.330,04 |
 | **IVA** | Impuesto al valor agregado. Alícuotas: 21 % (general), 10,5 %, 27 % | Química FA 6312: 416.919,31 (21 %) |
 | **Factura A** | La que un Responsable Inscripto le emite a otro RI. Discrimina el IVA | La mayoría |
-| **Factura B** | La que un RI le emite a un consumidor final o exento. **No discrimina IVA** | Química FB 7535 (trampa: se la emitió a un RI) |
+| **Factura B** | La que un RI le emite a un consumidor final o exento. **No discrimina IVA** | Química FB 7535 (error en los datos: se la emitió a un RI) |
 | **Factura C** | La que emite un monotributista. Sin IVA | Ferraro Martín FC 16428 |
 | **NC (nota de crédito)** | Comprobante que **resta**: anula o descuenta una factura | NC Gráfica Moderna 10047 anula la FA 12335 |
 | **ND (nota de débito)** | Comprobante que **suma**: agrega un cargo a una factura | ND Seguridad Integral 12763 |

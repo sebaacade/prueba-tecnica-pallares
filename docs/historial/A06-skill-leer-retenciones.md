@@ -4,7 +4,7 @@
 
 **Lee antes:** `../03-DATOS.md` § 4.
 
-**Trampas:** codificación **ISO-8859-1**; separador `;`; números `1.166.929,63` y `2,00%`; comprobante vacío (Climatización) → se deja vacío y lo resuelve conciliar-pagos por la base imponible.
+**Casos difíciles:** codificación **ISO-8859-1**; separador `;`; números `1.166.929,63` y `2,00%`; comprobante vacío (Climatización) → se deja vacío y lo resuelve conciliar-pagos por la base imponible.
 
 **Tests:** acentos bien leídos ("FERRETERÍA"); montos; la fila sin comprobante queda vacía (sin inventar).
 

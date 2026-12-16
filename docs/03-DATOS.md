@@ -1,4 +1,4 @@
-# 03: Los datos y sus trampas
+# 03: Los datos y sus casos difíciles
 
 > Estudio de los datos de entrada, hecho **antes de programar**: qué trae cada archivo, en qué formato y qué errores o casos difíciles tiene. Todo lo que dice este documento se comprobó con un script.
 > Sirve para entender por qué el código hace lo que hace, y para modificarlo sin romper nada: los casos de la sección 6 son tests automáticos.
@@ -23,8 +23,8 @@ data/
 - Columnas: Fecha, Tipo Cbte, Nro Comprobante, CUIT, Proveedor, Neto Gravado, No Gravado/Exento, IVA, Percepciones, Total, Moneda, Observaciones.
 - Hay **filas de subtotal** ("SUBTOTAL 1RA QUINCENA", "TOTAL NOVIEMBRE") que hay que ignorar.
 
-**Trampas de formato:**
-| Trampa | Ejemplo |
+**Problemas de formato:**
+| Caso | Ejemplo |
 |---|---|
 | Fechas mezcladas: fecha real, texto ISO, texto dd/mm | `2026-11-04`, `11/05/2026` (¿5 de noviembre o 11 de mayo? Por contexto, 05/11), `10/11/2026` |
 | Total como texto | `$ 1.917.992,75`, `(537.611,37)` (paréntesis = negativo) |
@@ -35,8 +35,8 @@ data/
 | Nombres de proveedor distintos al padrón | "FERRETERIA IND. ROSARIO SA" vs. "FERRETERÍA INDUSTRIAL ROSARIO S.A." → **cruzar por CUIT, no por nombre** |
 | Comprobante de fecha de octubre en el libro de noviembre | Mant. Edilicio Sur FA 0005-00001719 (28/10) |
 
-**Trampas de contenido:**
-| Trampa | Detalle |
+**Problemas de contenido:**
+| Caso | Detalle |
 |---|---|
 | **Registro duplicado** | Alquileres Ind. Oeste FA 0003-00021242 aparece 2 veces (13/11) |
 | **Mismo número, distinto proveedor** | 0002-00024155 es de Plásticos Avellaneda (25/11) y de Textil Sudamericana (26/11). Son 2 facturas distintas y válidas → **la clave es CUIT + tipo + número**, no solo el número |
@@ -73,7 +73,7 @@ data/
 | Foto JPG torcida (`IMG_20261125_112339.jpg`) | 1 | IA con visión (D11). Es Agencia Lumen FA 0001-00013361 |
 | **PDF roto** (`Factura A 0004-00022981.pdf`, termina a la mitad) | 1 | No se puede leer → "⚫ Falta el comprobante" |
 
-**Trampas:**
+**Casos difíciles:**
 - **Los nombres de archivo no son confiables.** `papelera_del_sur_FA_dic.pdf` en realidad es una factura de **Transportes del Litoral** (FA 0001-00001328). → **Identificar siempre por el contenido** (CUIT + número), nunca por el nombre del archivo.
 - **3 formatos de PDF distintos**: el estándar de AFIP ("Punto de Venta… Comp. Nro…"), uno simple ("FACTURA A Nº 00001-00012396", fecha "2026/11/05") y uno moderno ("FACT. (A) N° A-0005-00016795", fecha "17-Nov-2026", montos en formato inglés). Los tres están en `LectorDeFactura` y cubiertos por tests.
 - **Multipágina** con "Transporte" (subtotal que pasa a la hoja siguiente): Ferretería 0004-00016662 tiene 9 hojas. **El total está solo en la última.**
@@ -113,7 +113,7 @@ data/
 - **Codificación ISO-8859-1 (Latin-1)**, no UTF-8: "Razón" sale como "Raz�n" si se lee mal.
 - Separador `;`, decimales con coma, miles con punto.
 - 8 filas = 4 pagos × 2 impuestos (Ganancias RG 830 al 2 % e IIBB Bs. As. al 1,5 %), siempre sobre el **neto**.
-- **Trampa:** las 2 retenciones de **Climatización Integral (27/11) no tienen número de comprobante**. Se deduce por la base: 1.002.018,95 = neto de la FA 0002-00020644.
+- **Caso difícil:** las 2 retenciones de **Climatización Integral (27/11) no tienen número de comprobante**. Se deduce por la base: 1.002.018,95 = neto de la FA 0002-00020644.
 
 ---
 
@@ -131,7 +131,7 @@ data/
 
 Cada caso se comprobó a mano con un script y después se convirtió en un **test automático** (`ConciliarPagosSkillTest`, con el ID del caso en el nombre del test: `C01_R05_pagoNetoDeRetenciones_Ferreteria`). Si un cambio en el código rompe alguno de estos resultados, el test falla. "Pagado" se refiere al débito en la cuenta en pesos (ARS), salvo que se indique otra cosa.
 
-| # | Caso | Cuenta | Tipo de trampa |
+| # | Caso | Cuenta | Qué prueba |
 |---|---|---|---|
 | C01 | Ferretería FA 0001-00013556 | 1.411.984,85 − 23.338,59 − 17.503,94 = **1.371.142,32** (24/11) | Pago neto de retenciones |
 | C02 | Combustibles FA 0002-00022007 | 1.851.338,64 − 29.154,94 − 21.866,20 = **1.800.317,50** (24/11) | Pago neto de retenciones |
