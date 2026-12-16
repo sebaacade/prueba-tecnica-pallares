@@ -152,7 +152,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 				"\"Facturas\": una fila por factura (las de " + mes(periodo) + " y las de " + mes(periodo.minusMonths(1)) + " que seguían impagas), con dos controles: si coincide con su comprobante y si está pagada.",
 				"\"Pagos del banco\": cada pago a proveedores del extracto y a qué factura corresponde. Así aparecen también los pagos sin factura.",
 				"\"Para revisar\": lo que el sistema no pudo resolver con certeza. Ahí se elige la decisión.",
-				"Cada explicación cita su regla (R05, R10…), documentada en el repositorio.")) {
+				"Los códigos entre paréntesis en las explicaciones (R05, R10…) indican qué criterio se aplicó, por si hay que consultarlo.")) {
 			texto(hoja.createRow(fila++), 0, "• " + linea, e.normal);
 		}
 		fila++;
