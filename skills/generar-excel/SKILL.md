@@ -11,7 +11,7 @@
 2. **Por proveedor**: la cuenta corriente de cada proveedor (saldo al inicio + compras − pagos − retenciones = saldo al cierre, y los pagos posteriores), con una fila de total. Las fechas de los encabezados se calculan a partir del mes.
 3. **Facturas**: una fila por factura, con "¿Coincide con el comprobante?", "¿Está pagada?" y el detalle.
 4. **Pagos del banco**: cada pago a proveedores y qué factura paga (R01).
-5. **Para revisar**: los casos que decide el contador, con "Dónde está el problema" (Libro vs. comprobante / Banco / Retención), la sugerencia y una lista desplegable para la decisión (D12).
+5. **Para revisar**: los casos que decide el contador, con "Tipo de control" (Libro vs. comprobante / Banco / Retención), la sugerencia y una lista desplegable para la decisión (D12).
 
 **Reglas que aplica:**
 - Color solo en las columnas de estado. Encabezado fijo y filtros. Montos como números con formato `$`, para que se puedan sumar.

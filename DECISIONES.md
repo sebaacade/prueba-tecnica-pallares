@@ -137,7 +137,7 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 
 ### Resultado para el contador
 
-**D12. El sistema resuelve lo seguro y explica lo dudoso; nunca adivina.** Los casos dudosos van a "Para revisar", con la columna "Dónde está el problema" ("Libro vs. comprobante", "Banco" o "Retención") y una sugerencia. El contador elige "Aceptar la sugerencia", "Rechazar" u "Otra" y deja un comentario.
+**D12. El sistema resuelve lo seguro y explica lo dudoso; nunca adivina.** Los casos dudosos van a "Para revisar", con la columna "Tipo de control" ("Libro vs. comprobante", "Banco" o "Retención") y una sugerencia. El contador elige "Aceptar la sugerencia", "Rechazar" u "Otra" y deja un comentario.
 *Por qué:* automatizar no es sacar al contador del medio. Es ahorrarle el trabajo repetitivo y señalarle con precisión lo que necesita su criterio.
 
 **D13. Dos estados por factura, uno por cada pregunta del enunciado,** en la misma fila: "¿Coincide con el comprobante?" y "¿Está pagada?".

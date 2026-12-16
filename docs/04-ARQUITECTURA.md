@@ -84,8 +84,8 @@ Cada factura tiene **dos estados**, uno por cada pregunta del enunciado.
 | **Resumen** | Cómo leer el Excel · saldo con proveedores al cierre · pagos posteriores · pendiente de pago al final del mes siguiente · casos para revisar · conteo de cada estado |
 | **Por proveedor** | Proveedor · Saldo al inicio · Compras · Pagos · Retenciones (las tres con el rango de fechas del mes) · Saldo al cierre · Pagos del mes siguiente (con su rango) · Pendiente al final del mes siguiente (no incluye compras de ese mes). Con una fila de TOTAL. Las fechas y los meses de los encabezados se calculan a partir del mes que se cierra |
 | **Facturas** | Fecha · Proveedor · Factura · Importe · ¿Coincide con el comprobante? · ¿Está pagada? · Detalle |
-| **Pagos del banco** | Fecha · Cómo aparece en el banco · Importe · Proveedor · Paga la factura · Estado · Detalle |
-| **Para revisar** | N° · Dónde está el problema (Libro vs. comprobante / Banco / Retención) · Proveedor · Qué pasa · Sugerencia del sistema · Decisión (lista desplegable) · Comentario |
+| **Pagos del banco** | Fecha · Concepto bancario · Importe · Proveedor · Factura que cancela · Estado · Detalle |
+| **Para revisar** | N° · Tipo de control (Libro vs. comprobante / Banco / Retención) · Proveedor · Problema detectado · Sugerencia del sistema · Decisión (lista desplegable) · Comentario |
 
 Formato:
 - encabezado fijo, filtros y anchos ajustados;

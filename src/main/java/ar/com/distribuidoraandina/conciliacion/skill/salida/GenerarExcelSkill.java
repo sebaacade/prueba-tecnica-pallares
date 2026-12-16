@@ -283,7 +283,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	}
 
 	private void escribirPagos(Sheet hoja, Estilos e, List<PagoConciliado> pagos) {
-		encabezado(hoja, e, "Fecha", "Cómo aparece en el banco", "Importe", "Proveedor", "Paga la factura", "Estado", "Detalle");
+		encabezado(hoja, e, "Fecha", "Concepto bancario", "Importe", "Proveedor", "Factura que cancela", "Estado", "Detalle");
 		int fila = 1;
 		for (PagoConciliado p : pagos) {
 			Row r = hoja.createRow(fila++);
@@ -300,7 +300,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 	}
 
 	private void escribirParaRevisar(Sheet hoja, Estilos e, List<ItemRevision> revisar) {
-		encabezado(hoja, e, "N°", "Dónde está el problema", "Proveedor", "Qué pasa", "Sugerencia del sistema", "Decisión", "Comentario");
+		encabezado(hoja, e, "N°", "Tipo de control", "Proveedor", "Problema detectado", "Sugerencia del sistema", "Decisión", "Comentario");
 		int fila = 1;
 		for (ItemRevision item : revisar) {
 			Row r = hoja.createRow(fila);
