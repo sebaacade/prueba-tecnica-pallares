@@ -148,9 +148,9 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 
 		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
 		for (String linea : List.of(
-				"\"Por proveedor\": la cuenta de cada proveedor, del saldo al inicio del mes al pendiente de hoy.",
-				"\"Facturas\": cada factura del mes, si coincide con su comprobante y si está pagada.",
-				"\"Pagos del banco\": a qué factura corresponde cada pago a proveedores.",
+				"\"Por proveedor\": cuánto se le debe a cada proveedor, desde el saldo que quedó de " + mes(periodo.minusMonths(1)) + " hasta lo pendiente hoy.",
+				"\"Facturas\": una fila por factura (las de " + mes(periodo) + " y las de " + mes(periodo.minusMonths(1)) + " que seguían impagas), con dos controles: si coincide con su comprobante y si está pagada.",
+				"\"Pagos del banco\": cada pago a proveedores del extracto y a qué factura corresponde. Así aparecen también los pagos sin factura.",
 				"\"Para revisar\": lo que el sistema no pudo resolver con certeza. Ahí se elige la decisión.",
 				"Cada explicación cita su regla (R05, R10…), documentada en el repositorio.")) {
 			texto(hoja.createRow(fila++), 0, "• " + linea, e.normal);

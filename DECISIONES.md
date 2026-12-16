@@ -144,6 +144,13 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 *Por qué:* el contador ve todo lo de una factura en un solo lugar.
 
 **D18. Un Excel de 5 hojas, pensado para alguien no técnico.** Tiene pocas columnas, con nombres contables y los rangos de fechas en los encabezados. Los montos son números (se pueden sumar), y hay encabezado fijo y filtros. El estado se muestra con el **color de la celda**. En este documento los emojis (✅ 🟡 🟠 🔴 ⚫) son solo notación: en el Excel no se usan, porque varios programas los muestran sin color.
+Las hojas van de lo general a lo particular:
+- **Resumen:** los totales y cómo leer el Excel.
+- **Por proveedor:** cuánto se le debe a cada proveedor (pregunta 2).
+- **Facturas:** una fila por factura, con las dos preguntas: "¿Coincide con el comprobante?" (pregunta 1) y "¿Está pagada?" (pregunta 2).
+- **Pagos del banco:** cada pago del extracto y a qué factura corresponde. Es la búsqueda en la otra dirección (R01): un pago sin factura solo aparece acá.
+- **Para revisar:** lo que decide el contador.
+
 "Por proveedor" es una cuenta corriente que se lee de izquierda a derecha. Incluye los saldos del mes anterior, porque en noviembre se pagaron facturas de octubre: sin ellos, esos pagos parecerían pagos sin factura.
 *Descartado:* una primera versión de 8 hojas, con hojas aparte para octubre, para los pagos sin factura y para las instrucciones. Eran más cosas para leer, no más información.
 
