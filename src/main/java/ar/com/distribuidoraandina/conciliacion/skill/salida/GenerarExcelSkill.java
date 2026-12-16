@@ -13,6 +13,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +43,7 @@ import ar.com.distribuidoraandina.conciliacion.config.ConciliacionProperties;
 import ar.com.distribuidoraandina.conciliacion.modelo.ComprobanteSinRegistro;
 import ar.com.distribuidoraandina.conciliacion.modelo.CuentaCorriente;
 import ar.com.distribuidoraandina.conciliacion.modelo.EstadoComprobante;
+import ar.com.distribuidoraandina.conciliacion.modelo.EstadoPago;
 import ar.com.distribuidoraandina.conciliacion.modelo.FacturaCompras;
 import ar.com.distribuidoraandina.conciliacion.modelo.FacturaPagos;
 import ar.com.distribuidoraandina.conciliacion.modelo.ItemRevision;
@@ -112,38 +114,67 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		BigDecimal pagadoDespues = sumar(cuentas.stream().map(CuentaCorriente::pagadoMesSiguiente).toList());
 		int fila = 0;
 		texto(hoja.createRow(fila++), 0, "Conciliación de compras y pagos: " + mes(periodo) + " " + periodo.getYear(), e.titulo);
-		texto(hoja.createRow(fila++), 0, "Generado el " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), e.normal);
+		texto(hoja.createRow(fila++), 0, propiedades.nombreEmpresa() + " · generado el "
+				+ LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), e.normal);
 		fila++;
-		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
-		texto(hoja.createRow(fila++), 0, "• \"Por proveedor\": el saldo con cada proveedor. \"Facturas\": si cada factura coincide con su comprobante y si está pagada. \"Pagos del banco\": a qué factura corresponde cada pago.", e.normal);
-		texto(hoja.createRow(fila++), 0, "• Lo que el sistema no pudo resolver con certeza está en \"Para revisar\": ahí se elige la decisión. Cada explicación cita su regla (R05, R10…).", e.normal);
-		texto(hoja.createRow(fila++), 0, "• El color de la celda indica el estado:", e.normal);
-		for (String color : List.of("✅ Verde: bien", "🟡 Amarillo: bien, con una aclaración", "🟠 Naranja: pagada en parte",
-				"🔴 Rojo: hay que revisar", "⚫ Gris: falta el comprobante", "Sin color: sin pagar, o no corresponde")) {
-			estado(hoja.createRow(fila++), 0, color, e);
-		}
+
+		texto(hoja.createRow(fila++), 0, "Saldo con proveedores", e.subtitulo);
+		fila = celdas(hoja, fila, e.encabezado, "Concepto", "Importe");
+		fila = renglon(hoja, fila, "Saldo al " + cierre, deudaAlCierre, e.tabla, e.pesosTabla);
+		fila = renglon(hoja, fila, "Pagado después del cierre (hasta el " + siguiente + ")", pagadoDespues, e.tabla, e.pesosTabla);
+		fila = renglon(hoja, fila, "Pendiente de pago al " + siguiente, deudaAlCierre.subtract(pagadoDespues), e.tablaNegrita, e.pesosTablaNegrita);
 		fila++;
-		fila = renglon(hoja, fila, "Saldo con proveedores al " + cierre, deudaAlCierre, e.normal, e.pesos);
-		fila = renglon(hoja, fila, "Pagos posteriores al cierre (hasta el " + siguiente + ")", pagadoDespues, e.normal, e.pesos);
-		fila = renglon(hoja, fila, "Pendiente de pago al " + siguiente + " (del saldo al " + cierre + ")", deudaAlCierre.subtract(pagadoDespues), e.negrita, e.pesosNegrita);
 		Row casosFila = hoja.createRow(fila++);
-		texto(casosFila, 0, "Casos para revisar (hoja \"Para revisar\")", e.negrita);
-		casosFila.createCell(1).setCellValue(casos);
+		texto(casosFila, 0, "Casos para revisar (hoja \"Para revisar\")", e.tablaNegrita);
+		Cell n = casosFila.createCell(1);
+		n.setCellValue(casos);
+		n.setCellStyle(e.numeroTablaNegrita);
 		fila++;
+
 		texto(hoja.createRow(fila++), 0, "¿El libro coincide con los comprobantes?", e.subtitulo);
 		Map<String, Integer> estadosCompras = new HashMap<>();
 		entrada.compras().facturas().forEach(f -> estadosCompras.merge(f.estado().texto(), 1, Integer::sum));
 		entrada.compras().sinRegistro().stream().filter(s -> s.estado() == EstadoComprobante.NO_ESTA_EN_EL_LIBRO)
 				.forEach(s -> estadosCompras.merge(s.estado().texto(), 1, Integer::sum));
-		fila = conteo(hoja, fila, estadosCompras, e);
+		fila = conteo(hoja, fila, estadosCompras, Arrays.stream(EstadoComprobante.values()).map(EstadoComprobante::texto).toList(), e);
 		fila++;
+
 		texto(hoja.createRow(fila++), 0, "¿Están pagadas? (al " + cierre + ")", e.subtitulo);
 		Map<String, Integer> estadosPagos = new HashMap<>();
 		entrada.pagos().facturas().stream().filter(f -> f.origen() != Origen.MES_SIGUIENTE)
 				.forEach(f -> estadosPagos.merge(f.estado().texto(), 1, Integer::sum));
-		conteo(hoja, fila, estadosPagos, e);
-		hoja.setColumnWidth(0, 95 * 256);
-		hoja.setColumnWidth(1, 22 * 256);
+		fila = conteo(hoja, fila, estadosPagos, Arrays.stream(EstadoPago.values()).map(EstadoPago::texto).toList(), e);
+		fila++;
+
+		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
+		for (String linea : List.of(
+				"\"Por proveedor\": la cuenta de cada proveedor, del saldo al inicio del mes al pendiente de hoy.",
+				"\"Facturas\": cada factura del mes, si coincide con su comprobante y si está pagada.",
+				"\"Pagos del banco\": a qué factura corresponde cada pago a proveedores.",
+				"\"Para revisar\": lo que el sistema no pudo resolver con certeza. Ahí se elige la decisión.",
+				"Cada explicación cita su regla (R05, R10…), documentada en el repositorio.")) {
+			texto(hoja.createRow(fila++), 0, "• " + linea, e.normal);
+		}
+		fila++;
+		fila = celdas(hoja, fila, e.encabezado, "Color", "Significa");
+		for (String[] color : List.of(new String[] {"✅ Verde", "Bien"}, new String[] {"🟡 Amarillo", "Bien, con una aclaración"},
+				new String[] {"🟠 Naranja", "Pagada en parte"}, new String[] {"🔴 Rojo", "Hay que revisar"},
+				new String[] {"⚫ Gris", "Falta el comprobante"}, new String[] {"Sin color", "Sin pagar, o no corresponde"})) {
+			Row r = hoja.createRow(fila++);
+			estado(r, 0, color[0], e);
+			texto(r, 1, color[1], e.tabla);
+		}
+		hoja.setColumnWidth(0, 46 * 256);
+		hoja.setColumnWidth(1, 26 * 256);
+	}
+
+	/** Una fila de celdas con el mismo estilo (por ejemplo, el encabezado de una tabla). */
+	private static int celdas(Sheet hoja, int fila, CellStyle estilo, String... textos) {
+		Row r = hoja.createRow(fila);
+		for (int i = 0; i < textos.length; i++) {
+			texto(r, i, textos[i], estilo);
+		}
+		return fila + 1;
 	}
 
 	private void escribirPorProveedor(Sheet hoja, Estilos e, List<CuentaCorriente> cuentas, YearMonth periodo) {
@@ -177,10 +208,10 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		pesos(total, 6, sumar(cuentas.stream().map(CuentaCorriente::pagadoMesSiguiente).toList()), e.pesosNegrita);
 		pesos(total, 7, sumar(cuentas.stream().map(CuentaCorriente::deudaAlMesSiguiente).toList()), e.pesosNegrita);
 		Row nota = hoja.createRow(fila + 2);
-		texto(nota, 0, "Saldo = lo que la empresa le debe al proveedor. Saldo al " + cierre + " = saldo al " + inicio
+		texto(nota, 0, "Saldo = lo que " + propiedades.nombreEmpresa() + " le debe al proveedor. Saldo al " + cierre + " = saldo al " + inicio
 				+ " + compras − pagos − retenciones. Pendiente al " + siguiente + " = saldo al " + cierre + " − pagos de " + mes(periodo.plusMonths(1))
-				+ " (no incluye compras de " + mes(periodo.plusMonths(1)) + "). Un saldo negativo es a favor de la empresa (se pagó de más).", e.normal);
-		anchos(hoja, 38, 17, 22, 22, 22, 18, 22, 18);
+				+ " (no incluye compras de " + mes(periodo.plusMonths(1)) + "). Un saldo negativo significa que se le pagó de más al proveedor.", e.normal);
+		anchos(hoja, 38, 17, 24, 24, 24, 18, 24, 18);
 		terminar(hoja, 8, fila - 1);
 	}
 
@@ -197,7 +228,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 			String coincide;
 			String detalleCompra;
 			if (f.origen() == Origen.MES_ANTERIOR) {
-				coincide = "— Saldo de " + mes(periodo.minusMonths(1));
+				coincide = "No aplica: factura de " + mes(periodo.minusMonths(1));
 				detalleCompra = "";
 			}
 			else if (f.fila() > 0) {
@@ -302,17 +333,24 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		return fila + 1;
 	}
 
-	private static int conteo(Sheet hoja, int fila, Map<String, Integer> estados, Estilos e) {
-		for (Map.Entry<String, Integer> estado : estados.entrySet().stream().sorted(Map.Entry.comparingByKey()).toList()) {
-			Row r = hoja.createRow(fila++);
-			estado(r, 0, estado.getKey(), e);
-			r.createCell(1).setCellValue(estado.getValue());
+	/** Cuenta los estados en el orden lógico del enum (no alfabético), con borde y su color. */
+	private static int conteo(Sheet hoja, int fila, Map<String, Integer> cantidades, List<String> orden, Estilos e) {
+		fila = celdas(hoja, fila, e.encabezado, "Estado", "Cantidad");
+		for (String estado : orden) {
+			if (cantidades.containsKey(estado)) {
+				Row r = hoja.createRow(fila++);
+				estado(r, 0, estado, e);
+				Cell c = r.createCell(1);
+				c.setCellValue(cantidades.get(estado));
+				c.setCellStyle(e.numeroTabla);
+			}
 		}
 		return fila;
 	}
 
 	private static void encabezado(Sheet hoja, Estilos e, String... titulos) {
 		Row r = hoja.createRow(0);
+		r.setHeightInPoints(32);
 		for (int i = 0; i < titulos.length; i++) {
 			texto(r, i, titulos[i], e.encabezado);
 		}
@@ -391,6 +429,12 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		final CellStyle dolares;
 		final CellStyle fecha;
 		final CellStyle decision;
+		final CellStyle tabla;
+		final CellStyle tablaNegrita;
+		final CellStyle pesosTabla;
+		final CellStyle pesosTablaNegrita;
+		final CellStyle numeroTabla;
+		final CellStyle numeroTablaNegrita;
 		private final Map<IndexedColors, CellStyle> estados = new HashMap<>();
 		private final XSSFWorkbook libro;
 
@@ -438,6 +482,28 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 			decision.setBorderTop(BorderStyle.THIN);
 			decision.setBorderLeft(BorderStyle.THIN);
 			decision.setBorderRight(BorderStyle.THIN);
+			encabezado.setBorderTop(BorderStyle.THIN);
+			encabezado.setBorderLeft(BorderStyle.THIN);
+			encabezado.setBorderRight(BorderStyle.THIN);
+			encabezado.setVerticalAlignment(VerticalAlignment.CENTER);
+			tabla = conBorde(normal);
+			tablaNegrita = conBorde(negrita);
+			pesosTabla = conBorde(pesos);
+			pesosTablaNegrita = conBorde(pesosNegrita);
+			numeroTabla = conBorde(normal);
+			numeroTabla.setDataFormat(libro.createDataFormat().getFormat("0"));
+			numeroTablaNegrita = conBorde(negrita);
+			numeroTablaNegrita.setDataFormat(libro.createDataFormat().getFormat("0"));
+		}
+
+		private CellStyle conBorde(CellStyle base) {
+			CellStyle estilo = libro.createCellStyle();
+			estilo.cloneStyleFrom(base);
+			estilo.setBorderTop(BorderStyle.THIN);
+			estilo.setBorderBottom(BorderStyle.THIN);
+			estilo.setBorderLeft(BorderStyle.THIN);
+			estilo.setBorderRight(BorderStyle.THIN);
+			return estilo;
 		}
 
 		/** Color solo en las columnas de estado, según el emoji con que empieza el texto. */

@@ -17,6 +17,7 @@ conciliacion:
   tolerancia: 1.00
   # La empresa que se concilia: los comprobantes tienen que estar a su nombre
   cuit-empresa: 30-63380612-9
+  nombre-empresa: Distribuidora Andina S.A.
   # Archivos de entrada, relativos a la carpeta de datos
   archivos:
     libro: libro_compras.xlsx

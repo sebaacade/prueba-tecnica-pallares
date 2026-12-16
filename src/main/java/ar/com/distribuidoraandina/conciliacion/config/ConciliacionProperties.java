@@ -15,12 +15,13 @@ import org.springframework.boot.context.properties.bind.ConstructorBinding;
  * @param mesDeCierre   mes que se cierra, formato "2026-11"
  * @param tolerancia    diferencia máxima que se considera redondeo (D21, R10)
  * @param cuitEmpresa   CUIT de la empresa: los comprobantes tienen que estar a su nombre
+ * @param nombreEmpresa nombre de la empresa, para los textos del Excel
  * @param archivos      nombres de los archivos de entrada, relativos a la carpeta de datos
  * @param modeloIa      modelo de Claude que lee los comprobantes escaneados (D11)
  */
 @ConfigurationProperties(prefix = "conciliacion")
 public record ConciliacionProperties(Path carpetaDatos, Path carpetaSalida, String mesDeCierre, BigDecimal tolerancia,
-		String cuitEmpresa, Archivos archivos, String modeloIa) {
+		String cuitEmpresa, String nombreEmpresa, Archivos archivos, String modeloIa) {
 
 	/** Los nombres de archivo que trae el enunciado. */
 	public static final Archivos ARCHIVOS_DEL_ENUNCIADO = new Archivos("libro_compras.xlsx", "banco/extracto_bancario.xlsx",
@@ -35,7 +36,7 @@ public record ConciliacionProperties(Path carpetaDatos, Path carpetaSalida, Stri
 
 	/** Atajo para los tests: los archivos del enunciado y el modelo por defecto. */
 	public ConciliacionProperties(Path carpetaDatos, Path carpetaSalida, String mesDeCierre, BigDecimal tolerancia, String cuitEmpresa) {
-		this(carpetaDatos, carpetaSalida, mesDeCierre, tolerancia, cuitEmpresa, ARCHIVOS_DEL_ENUNCIADO, "claude-opus-5-5");
+		this(carpetaDatos, carpetaSalida, mesDeCierre, tolerancia, cuitEmpresa, "Distribuidora Andina S.A.", ARCHIVOS_DEL_ENUNCIADO, "claude-opus-5-5");
 	}
 
 	public YearMonth periodo() {

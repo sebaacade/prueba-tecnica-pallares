@@ -62,7 +62,7 @@ Cada factura tiene **dos estados**, uno por cada pregunta del enunciado.
 | 🔴 No está en el libro | Hay comprobante pero no hay registro (R21) |
 | ⚫ Falta el comprobante | No hay archivo, o es ilegible o un escaneo sin leer (R20) |
 | — No se registra | Remito, copia o comprobante a nombre de otra empresa |
-| — Saldo de octubre | Saldo pendiente del mes anterior: su comprobante no se pide. No es un valor del `enum`: lo escribe el Excel, con el nombre del mes |
+| No aplica: factura de octubre | Saldo pendiente del mes anterior: su comprobante no se pide. No es un valor del `enum`: lo escribe el Excel, con el nombre del mes |
 
 **¿Está pagada?** (pregunta 2, al cierre; `EstadoPago`)
 
