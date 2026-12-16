@@ -1,4 +1,4 @@
-# A11: Skill generar-excel ⬜
+# A11: Skill generar-excel ✅
 
 **Objetivo:** el Excel para el contador, tal como está en `../04-ARQUITECTURA.md` § El Excel (D18): 5 hojas (Resumen · Por proveedor · Facturas · Pagos del banco · Para revisar).
 

@@ -1,4 +1,4 @@
-# A12: Orquestador y comando único ⬜
+# A12: Orquestador y comando único ✅
 
 **Objetivo:** conectar todas las skills y que `./mvnw spring-boot:run` genere el Excel de punta a punta.
 

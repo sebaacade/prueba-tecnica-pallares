@@ -431,10 +431,13 @@ public class MotorDePagos {
 		String fuente = segunComprobante ? "el total del comprobante" : "neto + IVA";
 		f.problemas.add("se pagó " + fuente + " (" + pesos(m.importe()) + "); el libro registró " + pesos(f.importe) + " (R04)");
 		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🟡 El libro tiene mal el total", "coincide con " + fuente + " (R04)"));
-		revisar.add(new ItemRevision("Factura", proveedor.razonSocial(),
-				"El libro registra la " + f.etiquetaCorta() + " por " + pesos(f.importe) + ", pero " + fuente + " es " + pesos(m.importe())
-						+ ", que es lo que se pagó el " + dia(m.fecha()),
-				"Corregir el total del libro a " + pesos(m.importe())));
+		if (!segunComprobante) {
+			// Si hay comprobante, la diferencia ya la informa conciliar-compras: no se repite.
+			revisar.add(new ItemRevision("Factura", proveedor.razonSocial(),
+					"El libro registra la " + f.etiquetaCorta() + " por " + pesos(f.importe) + ", pero " + fuente + " es " + pesos(m.importe())
+							+ ", que es lo que se pagó el " + dia(m.fecha()),
+					"Corregir el total del libro a " + pesos(m.importe())));
+		}
 	}
 
 	/** Regla R13. */
@@ -503,6 +506,9 @@ public class MotorDePagos {
 	// ---------------------------------------------------------------- resultados
 
 	private List<FacturaPagos> facturas() {
+		activas().stream().filter(d -> estado(d) == EstadoPago.NC_SIN_APLICAR).forEach(nc -> revisar.add(new ItemRevision("Pago", nc.nombre(),
+				"La " + nc.etiquetaCorta() + " por " + pesos(nc.saldo().abs()) + " no se descontó de ningún pago: es saldo a favor de la empresa",
+				"Descontarla del próximo pago o pedir la devolución")));
 		return deudas.stream().map(d -> {
 			EstadoPago estado = estado(d);
 			BigDecimal alCierre = d.esDuplicado ? Montos.cero() : d.saldoHasta(cierre);

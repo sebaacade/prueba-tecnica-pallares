@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 class ConciliacionPropertiesTest {
 
 	@Nested
-	@SpringBootTest
+	@SpringBootTest(properties = "conciliacion.ejecutar=false")
 	class ValoresPorDefecto {
 
 		@Autowired
@@ -32,7 +32,7 @@ class ConciliacionPropertiesTest {
 	}
 
 	@Nested
-	@SpringBootTest(args = "--datos=/otra/carpeta")
+	@SpringBootTest(args = "--datos=/otra/carpeta", properties = "conciliacion.ejecutar=false")
 	class ConArgumentoDatos {
 
 		@Autowired

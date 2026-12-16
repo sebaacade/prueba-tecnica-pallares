@@ -17,7 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
  * {@code skills/<nombre>/SKILL.md}. Si alguien agrega una skill sin documentarla,
  * este test falla y el build se rompe.
  */
-@SpringBootTest
+@SpringBootTest(properties = "conciliacion.ejecutar=false")
 class SkillsDocumentadasTest {
 
 	// ObjectProvider en vez de List: así el test también funciona cuando todavía no hay skills.

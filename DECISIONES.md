@@ -2,19 +2,33 @@
 
 ## Cómo correrlo
 
-> **En construcción.** Se completa en la actividad A12, cuando exista el comando final.
-
-Previsto:
+**Requisito:** Java 21 o superior. No hace falta instalar Maven: el repositorio trae el wrapper (`mvnw`).
 
 ```bash
-# Requisito: Java 21 o superior. Maven no hace falta (se usa el wrapper incluido).
-# Opcional: export ANTHROPIC_API_KEY=...   (sin key, los escaneos quedan para revisión manual)
 ./mvnw spring-boot:run
-# Otra carpeta de datos:
-./mvnw spring-boot:run -Dspring-boot.run.arguments=--datos=/ruta/a/datos
 ```
 
-El resultado queda en `salida/`.
+En Windows: `mvnw.cmd spring-boot:run`.
+
+En unos segundos escribe **`salida/conciliacion_2026-11.xlsx`**. El Excel ya generado está incluido en el repositorio.
+
+**Opciones:**
+
+```bash
+# Otra carpeta de datos (por ejemplo, el cierre del mes que viene):
+./mvnw spring-boot:run -Dspring-boot.run.arguments="--datos=/ruta/a/datos --mes=2026-12"
+
+# Leer también los 7 comprobantes escaneados con IA (opcional, D05/D11):
+export ANTHROPIC_API_KEY=...      # nunca se guarda en el repositorio
+./mvnw spring-boot:run
+
+# Correr los tests (105, con los casos reales):
+./mvnw test
+```
+
+**Sin la clave, todo funciona igual**: los escaneados aparecen como "⚫ Falta el comprobante" y van a "Para revisar".
+
+**Qué muestra la consola:** cada skill informa lo que hizo, en orden: cuántas filas leyó, los controles de saldo del banco, cuántas facturas coinciden y cuántos casos quedaron para revisar.
 
 ## Decisiones
 
@@ -138,6 +152,15 @@ Si un pago no llega al total de la factura, hay dos lecturas posibles: un **pago
 4 débitos a proveedores no coinciden con ninguna factura: CUIT 30628599205 (17/11, $696.406, no está en el padrón), cheque 18022617 (04/12, $258.676), Envases Litoral (09/12, $1.075.062,59) y Telecomunicaciones Pampa (16/12, $409.623,71). Se probaron todas las combinaciones de facturas, notas de crédito y retenciones del proveedor, y ninguna da el importe.
 - *Decisión:* van a "Para revisar" como "Pago sin factura" (R25) con las facturas pendientes del proveedor como pista. Sí se descuentan de la cuenta corriente, porque la plata salió.
 - *Actualización (A07/A09):* leyendo los comprobantes se explicaron 2. Envases pagó el total del comprobante FA 12605, que incluye una percepción que el libro no registró; Telecom pagó la FA 0003-00001597, que es de diciembre. Quedan 2 sin explicar: el CUIT desconocido y el cheque.
+
+**D28. Modelo de IA para los escaneos y qué se le manda.**
+- *Modelo:* `claude-opus-5-5` (visión), a través del SDK oficial de Anthropic para Java.
+- *Qué se envía:* solo la imagen del comprobante (el PDF escaneado convertido a PNG, o la foto) y el prompt, que es la sección "Prompt" de `skills/leer-comprobante-escaneado/SKILL.md`. Ningún otro dato de la empresa (D01).
+- *Validación (R23):* la respuesta tiene que ser un JSON completo, y neto + IVA + otros tributos tiene que ser igual al total. Si no, el escaneo queda para revisión manual. Después se compara con el libro como cualquier otro comprobante.
+- *Límite conocido:* no se pudo probar con la API real durante el desarrollo, porque no había clave disponible. La validación sí está probada con tests que no llaman a la API.
+
+**D29. Hallazgos al leer los comprobantes.**
+Leer los PDF mostró casos que no se veían en el libro ni en el banco: un comprobante a nombre de otra empresa, un remito, una factura de diciembre, un archivo con 2 facturas, una copia y un punto de venta mal tipeado en el libro. Cada uno tiene su estado en el Excel (ver A07).
 
 **D24. La salida se protege contra inyección de fórmulas.**
 Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe como texto en el Excel y no como fórmula.

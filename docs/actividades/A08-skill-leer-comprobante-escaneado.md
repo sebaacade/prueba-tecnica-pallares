@@ -1,4 +1,4 @@
-# A08: Skill leer-comprobante-escaneado (IA con visión) ⬜
+# A08: Skill leer-comprobante-escaneado (IA con visión) ✅
 
 **Objetivo:** extraer los mismos campos que A07 de los 6 `scan_*.pdf` y la foto JPG, usando Claude con visión (D11).
 

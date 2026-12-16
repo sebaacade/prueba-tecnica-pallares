@@ -16,7 +16,7 @@
 
 - **Fecha:** 2026-12-15. **Plazo de entrega:** hoy, antes de las 24:00.
 - **Hecho:** A01 (relevamiento de datos) y A02 (diseño y documentación). Revisión de seguridad del repo: limpio.
-- **Siguiente:** A11 (generar-excel) y A12 (orquestador). A03–A07, A09 y A10 hechas; 97 tests en verde.
+- **Siguiente:** A13 (entrega). A01–A12 hechas; 105 tests en verde; `./mvnw spring-boot:run` genera el Excel.
 
 ## Preguntas abiertas
 
