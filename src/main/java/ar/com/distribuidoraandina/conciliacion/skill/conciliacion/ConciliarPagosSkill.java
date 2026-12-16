@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import ar.com.distribuidoraandina.conciliacion.conciliacion.MotorDePagos;
 import ar.com.distribuidoraandina.conciliacion.config.ConciliacionProperties;
+import ar.com.distribuidoraandina.conciliacion.modelo.Comprobante;
 import ar.com.distribuidoraandina.conciliacion.modelo.ExtractoBancario;
 import ar.com.distribuidoraandina.conciliacion.modelo.FacturaLibro;
 import ar.com.distribuidoraandina.conciliacion.modelo.LibroCompras;
@@ -32,9 +33,11 @@ public class ConciliarPagosSkill implements Skill<ConciliarPagosSkill.Entrada, R
 	/**
 	 * @param comprobantesSinRegistrar comprobantes que llegaron pero no están en el libro (R21):
 	 *                                 también pueden estar pagados
+	 * @param comprobantes             todos los comprobantes leídos: si el libro tiene mal un total,
+	 *                                 el pago coincide con el del comprobante (R04)
 	 */
 	public record Entrada(LibroCompras libro, ExtractoBancario extracto, List<Retencion> retenciones,
-			List<FacturaLibro> comprobantesSinRegistrar) {
+			List<FacturaLibro> comprobantesSinRegistrar, List<Comprobante> comprobantes) {
 	}
 
 	private final ConciliacionProperties propiedades;
@@ -52,7 +55,7 @@ public class ConciliarPagosSkill implements Skill<ConciliarPagosSkill.Entrada, R
 	public ResultadoPagos ejecutar(Entrada entrada) {
 		LocalDate cierre = propiedades.periodo().atEndOfMonth();
 		ResultadoPagos resultado = new MotorDePagos(entrada.libro(), propiedades.tolerancia(), cierre)
-				.conciliar(entrada.extracto(), entrada.retenciones(), entrada.comprobantesSinRegistrar());
+				.conciliar(entrada.extracto(), entrada.retenciones(), entrada.comprobantesSinRegistrar(), entrada.comprobantes());
 		BigDecimal deuda = resultado.cuentas().stream().map(c -> c.deudaAlCierre()).reduce(BigDecimal.ZERO, BigDecimal::add);
 		log.info("conciliar-pagos: {} facturas, {} pagos, {} para revisar; deuda total al {}: {}",
 				resultado.facturas().size(), resultado.pagos().size(), resultado.paraRevisar().size(), dia(cierre), pesos(deuda));

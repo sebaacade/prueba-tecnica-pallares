@@ -34,6 +34,8 @@ class Deuda {
 	final BigDecimal sumaDeComponentes;
 	/** Importe en dólares, si la factura es en USD (R24). */
 	final Optional<BigDecimal> importeEnDolares;
+	/** Total según el comprobante del proveedor, si se encontró y difiere del libro (R04). */
+	Optional<BigDecimal> totalSegunComprobante = Optional.empty();
 	final List<Aplicacion> aplicaciones = new ArrayList<>();
 	final List<String> aclaraciones = new ArrayList<>();
 	final List<String> problemas = new ArrayList<>();

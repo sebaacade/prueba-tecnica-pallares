@@ -27,12 +27,12 @@ class ConciliarPagosSkillTest {
 
 	@BeforeAll
 	static void conciliar() {
-		var propiedades = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE);
+		var propiedades = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE, "30-63380612-9");
 		var entrada = new ConciliarPagosSkill.Entrada(
 				new LeerLibroSkill(propiedades).ejecutar(Path.of("data/libro_compras.xlsx")),
 				new LeerBancoSkill(propiedades).ejecutar(Path.of("data/banco/extracto_bancario.xlsx")),
 				new LeerRetencionesSkill().ejecutar(Path.of("data/retenciones_practicadas.csv")),
-				List.of());
+				List.of(), List.of());
 		resultado = new ConciliarPagosSkill(propiedades).ejecutar(entrada);
 	}
 
@@ -76,7 +76,7 @@ class ConciliarPagosSkillTest {
 	void C11_R04_totalDelLibroMalTipeado_Seguridad() {
 		FacturaPagos f = factura("SEGURIDAD", "0005-00023516");
 		assertThat(f.estado()).isEqualTo(EstadoPago.REVISAR);
-		assertThat(f.detalle()).contains("mal tipeado");
+		assertThat(f.detalle()).contains("el libro registró $ 1.736.775,51 (R04)");
 	}
 
 	@Test

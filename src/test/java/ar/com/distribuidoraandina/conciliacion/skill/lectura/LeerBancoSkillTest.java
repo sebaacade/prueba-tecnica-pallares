@@ -25,7 +25,7 @@ class LeerBancoSkillTest {
 
 	@BeforeAll
 	static void leerExtracto() {
-		var propiedades = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE);
+		var propiedades = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE, "30-63380612-9");
 		extracto = new LeerBancoSkill(propiedades).ejecutar(Path.of("data/banco/extracto_bancario.xlsx"));
 	}
 

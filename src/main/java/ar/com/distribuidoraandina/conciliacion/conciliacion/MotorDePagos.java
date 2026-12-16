@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 import ar.com.distribuidoraandina.conciliacion.conciliacion.Deuda.Aplicacion;
 import ar.com.distribuidoraandina.conciliacion.lectura.Montos;
+import ar.com.distribuidoraandina.conciliacion.modelo.Comprobante;
 import ar.com.distribuidoraandina.conciliacion.modelo.CuentaCorriente;
 import ar.com.distribuidoraandina.conciliacion.modelo.EstadoPago;
 import ar.com.distribuidoraandina.conciliacion.modelo.ExtractoBancario;
@@ -47,6 +48,7 @@ public class MotorDePagos {
 	/** Una diferencia menor a este porcentaje de la factura se trata como "se pagó de menos" y no como pago parcial (D26). */
 	private static final BigDecimal DIFERENCIA_CHICA = new BigDecimal("0.01");
 	private static final int MAXIMO_PARA_COMBINAR = 16;
+	private static final String MES_SIGUIENTE = "Mes siguiente";
 
 	private record PagoSuelto(Proveedor proveedor, LocalDate fecha, BigDecimal importe) {
 	}
@@ -77,8 +79,17 @@ public class MotorDePagos {
 		libro.facturas().forEach(f -> agregar(f, "Noviembre"));
 	}
 
-	public ResultadoPagos conciliar(ExtractoBancario extracto, List<Retencion> retenciones, List<FacturaLibro> sinRegistrar) {
-		sinRegistrar.forEach(f -> agregar(f, "Sin registrar"));
+	public ResultadoPagos conciliar(ExtractoBancario extracto, List<Retencion> retenciones, List<FacturaLibro> sinRegistrar,
+			List<Comprobante> comprobantes) {
+		// Un comprobante posterior al cierre (por ejemplo, de diciembre) puede explicar un pago, pero no es deuda del mes.
+		sinRegistrar.forEach(f -> agregar(f, f.fecha().isAfter(cierre) ? MES_SIGUIENTE : "Sin registrar"));
+		for (Deuda d : activas()) {
+			comprobantes.stream()
+					.filter(c -> c.esComprobanteFiscal() && c.moneda().equals("ARS") && c.numero().equals(d.numero)
+							&& d.proveedor.filter(p -> p.cuit().equals(c.emisor())).isPresent()
+							&& c.total().compareTo(d.importe.abs()) != 0)
+					.findFirst().ifPresent(c -> d.totalSegunComprobante = Optional.of(c.total()));
+		}
 		aplicarNotasDeCreditoExactas();
 		retenciones.forEach(this::aplicarRetencion);
 		conciliarMovimientos(extracto);
@@ -305,8 +316,8 @@ public class MotorDePagos {
 		}
 
 		// 3. Regla R04: el total del libro está mal, pero neto + IVA es lo pagado.
-		List<Deuda> malTipeadas = abiertas.stream().filter(d -> !d.esNotaDeCredito() && cerca(d.sumaDeComponentes, importe)
-				&& !cerca(d.importe, importe)).toList();
+		List<Deuda> malTipeadas = abiertas.stream().filter(d -> !d.esNotaDeCredito() && !cerca(d.importe, importe)
+				&& (cerca(d.sumaDeComponentes, importe) || d.totalSegunComprobante.filter(t -> cerca(t, importe)).isPresent())).toList();
 		if (malTipeadas.size() == 1) {
 			aplicarConTotalMalTipeado(m, proveedor, malTipeadas.getFirst());
 			return;
@@ -416,12 +427,14 @@ public class MotorDePagos {
 	/** Regla R04: lo pagado es neto + IVA, distinto del total que registró el libro. */
 	private void aplicarConTotalMalTipeado(MovimientoBanco m, Proveedor proveedor, Deuda f) {
 		f.aplicaciones.add(new Aplicacion(m.fecha(), Aplicacion.Clase.PAGO, m.importe(), dia(m.fecha()) + ": pago " + pesos(m.importe())));
-		f.problemas.add("se pagó neto + IVA = " + pesos(m.importe()) + "; el total del libro (" + pesos(f.importe) + ") parece mal tipeado (R04)");
-		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🟡 Total del libro mal tipeado", "coincide con neto + IVA (R04)"));
+		boolean segunComprobante = f.totalSegunComprobante.filter(t -> cerca(t, m.importe())).isPresent();
+		String fuente = segunComprobante ? "el total del comprobante" : "neto + IVA";
+		f.problemas.add("se pagó " + fuente + " (" + pesos(m.importe()) + "); el libro registró " + pesos(f.importe) + " (R04)");
+		pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🟡 El libro tiene mal el total", "coincide con " + fuente + " (R04)"));
 		revisar.add(new ItemRevision("Factura", proveedor.razonSocial(),
-				"El libro registra la " + f.etiquetaCorta() + " por " + pesos(f.importe) + ", pero neto + IVA da " + pesos(f.sumaDeComponentes)
+				"El libro registra la " + f.etiquetaCorta() + " por " + pesos(f.importe) + ", pero " + fuente + " es " + pesos(m.importe())
 						+ ", que es lo que se pagó el " + dia(m.fecha()),
-				"Corregir el total del libro a " + pesos(f.sumaDeComponentes)));
+				"Corregir el total del libro a " + pesos(m.importe())));
 	}
 
 	/** Regla R13. */
@@ -545,7 +558,7 @@ public class MotorDePagos {
 	private List<CuentaCorriente> cuentas() {
 		List<CuentaCorriente> cuentas = new ArrayList<>();
 		for (Proveedor p : padron.todos().stream().sorted(Comparator.comparing(Proveedor::razonSocial)).toList()) {
-			List<Deuda> suyas = activas().stream().filter(d -> d.esDe(p)).toList();
+			List<Deuda> suyas = activas().stream().filter(d -> d.esDe(p) && !d.origen.equals(MES_SIGUIENTE)).toList();
 			List<PagoSuelto> sueltos = pagosSueltos.stream().filter(s -> s.proveedor().cuit().equals(p.cuit())).toList();
 			if (suyas.isEmpty() && sueltos.isEmpty()) {
 				continue;

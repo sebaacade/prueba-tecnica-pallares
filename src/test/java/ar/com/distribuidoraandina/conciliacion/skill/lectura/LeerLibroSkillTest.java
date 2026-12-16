@@ -22,7 +22,7 @@ class LeerLibroSkillTest {
 
 	@BeforeAll
 	static void leerLibro() {
-		var propiedades = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE);
+		var propiedades = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE, "30-63380612-9");
 		libro = new LeerLibroSkill(propiedades).ejecutar(Path.of("data/libro_compras.xlsx"));
 	}
 

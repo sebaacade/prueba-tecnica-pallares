@@ -137,6 +137,7 @@ Si un pago no llega al total de la factura, hay dos lecturas posibles: un **pago
 **D27. Movimientos sin explicación (P6): se informan, no se fuerzan.**
 4 débitos a proveedores no coinciden con ninguna factura: CUIT 30628599205 (17/11, $696.406, no está en el padrón), cheque 18022617 (04/12, $258.676), Envases Litoral (09/12, $1.075.062,59) y Telecomunicaciones Pampa (16/12, $409.623,71). Se probaron todas las combinaciones de facturas, notas de crédito y retenciones del proveedor, y ninguna da el importe.
 - *Decisión:* van a "Para revisar" como "Pago sin factura" (R25) con las facturas pendientes del proveedor como pista. Sí se descuentan de la cuenta corriente, porque la plata salió.
+- *Actualización (A07/A09):* leyendo los comprobantes se explicaron 2. Envases pagó el total del comprobante FA 12605, que incluye una percepción que el libro no registró; Telecom pagó la FA 0003-00001597, que es de diciembre. Quedan 2 sin explicar: el CUIT desconocido y el cheque.
 
 **D24. La salida se protege contra inyección de fórmulas.**
 Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe como texto en el Excel y no como fórmula.

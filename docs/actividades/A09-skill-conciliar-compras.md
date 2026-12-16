@@ -1,4 +1,4 @@
-# A09: Skill conciliar-compras (pregunta 1) ⬜
+# A09: Skill conciliar-compras (pregunta 1) ✅
 
 **Objetivo:** pregunta 1. Aplicar R02, R04, R16 a R23 de `../06-REGLAS-DE-CONCILIACION.md`, **en las dos direcciones** (R01), y asignar el estado "¿Coincide con el comprobante?".
 
@@ -17,3 +17,5 @@
 **Tests:** un test por cada caso de arriba, con los datos reales.
 
 **Terminada cuando:** tests verdes + `skills/conciliar-compras/SKILL.md`.
+
+**Resultado (2026-12-15):** `ConciliarComprasSkill`. De 63 registros: 42 coinciden, 6 coinciden con aclaración, 7 no coinciden y 8 sin comprobante (los 7 escaneados y el PDF dañado). Hallazgo nuevo: Transportes del Litoral FA 19672 está en el libro con punto de venta 0003; el comprobante dice 0002. Con los comprobantes, 2 de los 4 pagos de P6 quedan explicados (Envases y Telecom); quedan 2 (CUIT 30628599205 y cheque 18022617).
