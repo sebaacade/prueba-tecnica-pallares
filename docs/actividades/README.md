@@ -17,7 +17,7 @@
 | A10 | [Skill conciliar-pagos](A10-skill-conciliar-pagos.md) | ✅ | A04, A05, A06 |
 | A11 | [Skill generar-excel](A11-skill-generar-excel.md) | ✅ | A09, A10 |
 | A12 | [Orquestador y comando único](A12-orquestador-comando.md) | ✅ | A04 a A11 |
-| A13 | [Entrega](A13-entrega.md) | ⬜ | A12 |
+| A13 | [Entrega](A13-entrega.md) | ✅ | A12 |
 
 **Orden sugerido por el plazo:** A03 → A04 → A05 → A06 → A10 (pagos, lo que más valor da) → A07 → A09 → A11 → A12 → A08 (IA, al final porque tiene fallback) → A13.
 

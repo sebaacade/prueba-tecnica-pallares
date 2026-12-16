@@ -181,8 +181,6 @@ Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe c
 
 ## Uso de IA para programar
 
-> Se va completando durante el desarrollo.
-
 **Herramienta:** Claude Code (Claude Opus 5.5), como asistente en la terminal.
 
 **Cómo se usó:**
@@ -198,4 +196,10 @@ Si un texto que viene de los datos empieza con `=`, `+`, `-` o `@`, se escribe c
 - **Errores de la IA que se corrigieron:** la IA afirmó que las 32 facturas pendientes de octubre "se pagaron en noviembre" (falso: es lo que hay que averiguar). También dijo que la columna Saldo venía vacía, cuando en realidad es una fórmula sin valor guardado. Por eso cada afirmación sobre los datos se verifica con un script antes de documentarla.
   También propuso validar CUITs con el dígito verificador; al probarlo con un script resultó que solo 2 de 32 CUITs de los datos lo cumplen, y se reemplazó por la validación contra el padrón (D25).
 - **Documentación para agentes:** `CLAUDE.md` + `docs/` permiten que cualquier agente o persona retome el trabajo con todo el contexto.
-- **Código:** *(pendiente; se documenta por actividad)*.
+- **Código:** la IA escribió el código y los tests, una actividad a la vez (`docs/actividades/`), con un commit por actividad. Cómo se controló que fuera correcto:
+  - **Tests con los datos reales:** 105 tests JUnit. Cada caso verificado a mano (C01 a C23 de `docs/03-DATOS.md`) es un test, y cada regla aparece en el nombre del test (D19).
+  - **Controles cruzados** dentro del propio programa: la suma de lo leído del libro tiene que dar el TOTAL que trae el libro, y el saldo de las 2 cuentas del banco tiene que cerrar al centavo. Si se pierde o se duplica una fila, salta.
+  - **Antes de escribir cada parte, la IA miró los datos reales** con scripts, en lugar de suponer formatos. Así aparecieron cosas que no estaban en el relevamiento inicial: un impuesto de $0 en la columna equivocada del banco, 3 formatos de PDF distintos, un PDF con 2 facturas, un comprobante a nombre de otra empresa, un remito, una percepción no registrada y un punto de venta mal tipeado (D29).
+  - **Errores de la IA detectados por los tests:** al cambiar un texto quedó un test desactualizado, y dos tests propios estaban mal (buscaban un proveedor por el comienzo del nombre, y probaban una diferencia que entraba en la tolerancia). Se corrigieron sin tocar la lógica.
+  - **Revisión del resultado:** cada hoja del Excel se revisó con los datos generados. Por ejemplo, se encontraron casos repetidos en "Para revisar" y una nota de crédito sin aplicar que no se informaba, y se corrigieron.
+  - **Prueba desde cero:** antes de entregar, se clonó el repositorio público en una carpeta vacía y se corrió el comando único.

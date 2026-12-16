@@ -16,7 +16,7 @@
 
 - **Fecha:** 2026-12-15. **Plazo de entrega:** hoy, antes de las 24:00.
 - **Hecho:** A01 (relevamiento de datos) y A02 (diseño y documentación). Revisión de seguridad del repo: limpio.
-- **Siguiente:** A13 (entrega). A01–A12 hechas; 105 tests en verde; `./mvnw spring-boot:run` genera el Excel.
+- **Estado:** terminado y entregable. `./mvnw spring-boot:run` genera el Excel; 105 tests en verde. Pendiente opcional: probar la lectura de escaneos con una clave real (D28).
 
 ## Preguntas abiertas
 

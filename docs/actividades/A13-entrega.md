@@ -1,4 +1,4 @@
-# A13: Entrega ⬜ (antes de las 24:00 del 2026-12-15)
+# A13: Entrega ✅ (antes de las 24:00 del 2026-12-15)
 
 **Checklist:**
 - [ ] Repo propio y **público** en GitHub (P4).
