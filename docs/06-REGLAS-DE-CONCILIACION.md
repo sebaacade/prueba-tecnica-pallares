@@ -3,7 +3,7 @@
 > **Catálogo único de reglas.** Cada regla tiene un ID que aparece en cuatro lugares:
 > 1. acá (qué verifica y por qué),
 > 2. en el código (`// Regla R05` en el método que la aplica),
-> 3. en el test JUnit (`void R05_pagoNetoDeRetenciones_Ferreteria()`),
+> 3. en el test JUnit (`void C01_R05_pagoNetoDeRetenciones_Ferreteria()`),
 > 4. **en el Excel**, en la columna "Detalle" ("… (R05)").
 >
 > Así cualquier fila del Excel se puede seguir hasta su regla, su código y su test (**trazabilidad**, D19).
@@ -31,7 +31,7 @@
 |---|---|---|---|---|
 | **R04** | Libro y comprobante coinciden en CUIT, tipo, número, fecha, neto, IVA y total. | ✅ Coincide | 🔴 No coincide (el Detalle dice qué campo) | Seguridad Integral: libro 1.736.775,51 vs. comprobante 1.376.775,51 |
 | **R18** | El tipo de comprobante corresponde a la condición del proveedor. Una **Factura B a un Responsable Inscripto no da derecho a computar IVA**. | ✅ | 🔴 No coincide | Química FB 7535: el libro computa IVA 165.095,23 |
-| **R19** | Un comprobante se registra **una sola vez**. | ✅ | 🔴 Registro duplicado | Alquileres FA 21242, dos veces |
+| **R19** | Un comprobante se registra **una sola vez**. | ✅ | 🔴 No coincide: registro duplicado | Alquileres FA 21242, dos veces |
 | **R20** | Todo registro del libro tiene su comprobante legible. | ✅ | ⚫ Falta el comprobante / ilegible | `Factura A 0004-00022981.pdf` está roto |
 | **R21** | Todo comprobante recibido está en el libro (R01, dirección inversa). | ✅ | 🔴 No está en el libro | Limpieza Total FA 15880 |
 | **R22** | El comprobante corresponde al período que se cierra. | ✅ | 🟡 Coincide, con aclaración: "es de octubre, no de noviembre" | Mant. Edilicio FA 1719 (28/10) |

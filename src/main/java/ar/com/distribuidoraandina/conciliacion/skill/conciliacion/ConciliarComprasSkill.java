@@ -45,6 +45,9 @@ import ar.com.distribuidoraandina.conciliacion.skill.Skill;
 @Component
 public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrada, ResultadoCompras> {
 
+	/** Diferencia que se considera la misma cifra (redondeo al centavo). */
+	private static final BigDecimal UN_CENTAVO = new BigDecimal("0.01");
+
 	private static final Logger log = LoggerFactory.getLogger(ConciliarComprasSkill.class);
 	private static final Locale ES = Locale.forLanguageTag("es-AR");
 
@@ -144,20 +147,25 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 
 		/** Regla R20. */
 		private FacturaCompras sinComprobante(FacturaLibro f, String nombre) {
-			List<String> partes = new ArrayList<>();
-			partes.add("no se encontró el comprobante (R20)");
 			String numero = f.numero().toString().replaceFirst("^0", "");
-			comprobantes.sinLeer().stream()
-					.filter(s -> s.motivo() == ArchivoSinLeer.Motivo.DANADO && s.archivo().contains(numero))
-					.forEach(s -> partes.add("por el nombre, sería el archivo \"" + s.archivo() + "\", que " + s.detalle()));
-			long escaneados = comprobantes.sinLeer().stream().filter(s -> s.motivo() == ArchivoSinLeer.Motivo.ESCANEADO).count();
-			if (escaneados > 0) {
-				partes.add("puede ser uno de los " + escaneados + " comprobantes escaneados que no se pudieron leer (D11)");
+			Optional<ArchivoSinLeer> danado = comprobantes.sinLeer().stream()
+					.filter(s -> s.motivo() == ArchivoSinLeer.Motivo.DANADO && s.archivo().contains(numero)).findFirst();
+			String etiqueta = f.tipo() + " " + f.numero() + " (" + pesos(f.total()) + ")";
+			if (danado.isPresent()) {
+				// El archivo existe pero está roto: no tiene sentido buscarlo entre los escaneados.
+				revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
+						"El comprobante de la " + etiqueta + " es el archivo \"" + danado.get().archivo() + "\", que está dañado y no se puede leer",
+						"Pedirle al proveedor una copia del comprobante"));
+				return new FacturaCompras(f.fila(), EstadoComprobante.FALTA_COMPROBANTE,
+						"el archivo \"" + danado.get().archivo() + "\" está dañado y no se puede leer (R20)", "");
 			}
+			long escaneados = comprobantes.sinLeer().stream().filter(s -> s.motivo() == ArchivoSinLeer.Motivo.ESCANEADO).count();
+			String detalle = "no se encontró el comprobante (R20)" + (escaneados > 0
+					? "; puede ser uno de los " + escaneados + " comprobantes escaneados que no se leyeron (D11)" : "");
 			revisar.add(new ItemRevision(ItemRevision.LIBRO_VS_COMPROBANTE, nombre,
-					"No se encontró el comprobante de la " + f.tipo() + " " + f.numero() + " (" + pesos(f.total()) + ")",
-					"Pedir el comprobante al proveedor o buscarlo entre los escaneados"));
-			return new FacturaCompras(f.fila(), EstadoComprobante.FALTA_COMPROBANTE, String.join("; ", partes), "");
+					"No se encontró el comprobante de la " + etiqueta,
+					escaneados > 0 ? "Buscarlo entre los escaneados o pedirlo al proveedor" : "Pedir el comprobante al proveedor"));
+			return new FacturaCompras(f.fila(), EstadoComprobante.FALTA_COMPROBANTE, detalle, "");
 		}
 
 		/** Regla R04: el libro y el comprobante dicen lo mismo, campo por campo. */
@@ -318,7 +326,7 @@ public class ConciliarComprasSkill implements Skill<ConciliarComprasSkill.Entrad
 		}
 
 		private boolean cerca(BigDecimal a, BigDecimal b) {
-			return a.subtract(b).abs().compareTo(new BigDecimal("0.01")) <= 0;
+			return a.subtract(b).abs().compareTo(UN_CENTAVO) <= 0;
 		}
 
 		private String mes(YearMonth mes) {

@@ -13,6 +13,7 @@ import ar.com.distribuidoraandina.conciliacion.config.ConciliacionProperties;
 import ar.com.distribuidoraandina.conciliacion.modelo.CuentaCorriente;
 import ar.com.distribuidoraandina.conciliacion.modelo.EstadoPago;
 import ar.com.distribuidoraandina.conciliacion.modelo.FacturaPagos;
+import ar.com.distribuidoraandina.conciliacion.modelo.ItemRevision;
 import ar.com.distribuidoraandina.conciliacion.modelo.NumeroComprobante;
 import ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado;
 import ar.com.distribuidoraandina.conciliacion.modelo.ResultadoPagos;
@@ -45,6 +46,12 @@ class ConciliarPagosSkillTest {
 	}
 
 	@Test
+	void R06_lasOchoRetencionesEstanBienCalculadas() {
+		// base × alícuota = importe retenido, y la base es el neto de la factura: ninguna va a revisión.
+		assertThat(resultado.paraRevisar()).extracting(ItemRevision::tema).doesNotContain(ItemRevision.RETENCION);
+	}
+
+	@Test
 	void C02_R05_pagoNetoDeRetenciones_Combustibles() {
 		FacturaPagos f = factura("COMBUSTIBLES", "0002-00022007");
 		assertThat(f.estado()).isEqualTo(EstadoPago.PAGADA);
@@ -74,7 +81,7 @@ class ConciliarPagosSkillTest {
 	@Test
 	void C05_R09_pagoEnCuotas_Quimica() {
 		assertThat(factura("QU", "0001-00006312").estado()).isEqualTo(EstadoPago.PAGADA);
-		assertThat(pago("1441349.61").estado()).isEqualTo("✅ Pago parcial");
+		assertThat(pago("1441349.61").estado()).isEqualTo("🟠 Pago parcial");
 	}
 
 	@Test

@@ -15,23 +15,25 @@ Este documento tiene cinco partes: cómo correrlo, cómo funciona, qué se encon
 
   Además aparecieron comprobantes que no están en el libro.
 - **Pregunta 2: ¿qué se pagó y qué se debe?**
-  - Los 86 pagos a proveedores del banco quedaron asignados a una factura o explicados.
+  - De los 86 pagos a proveedores del banco:
+    - 82 quedaron asignados a sus facturas (algunos con una aclaración, y 2 para revisar: un pago duplicado y uno con $ 100 de menos);
+    - 2 se anulan entre sí (una transferencia rechazada y su devolución);
+    - 2 no tienen explicación y van a revisión.
   - Saldo con proveedores al 30/11: **$ 106.645.575,42**.
-  - Pagos posteriores, hasta el 31/12: $ 98.319.476,18.
-  - Saldo al 31/12: **$ 8.326.099,24**, abierto por proveedor.
+  - De ese saldo, se pagaron $ 98.319.476,18 en diciembre y quedan **$ 8.326.099,24 pendientes al 31/12**. Está abierto por proveedor y no incluye las compras de diciembre.
 - **Lo que no se puede resolver con certeza no se adivina.** Va a la hoja "Para revisar" (25 casos), con la explicación y una sugerencia. El contador elige la decisión en una lista desplegable.
 - **Trazabilidad:** cada explicación del Excel cita su regla (por ejemplo "(R05)"). Esa regla está en `docs/06-REGLAS-DE-CONCILIACION.md`, en un comentario del código y en el nombre de su test.
-- **110 tests automáticos con los datos reales**, y controles cruzados que se ejecutan en cada corrida (ver "Calidad").
+- **111 tests automáticos con los datos reales**, y controles cruzados que se ejecutan en cada corrida (ver "Calidad").
 
 ## Cómo correrlo
 
 **Requisito:** Java 21 o superior. No hace falta instalar Maven: el repositorio trae el *wrapper* (`mvnw`), que lo descarga solo.
 
 ```bash
-./mvnw spring-boot:run          # en Windows: mvnw.cmd spring-boot:run
+./mvnw spring-boot:run          # en Windows (PowerShell): .\mvnw.cmd spring-boot:run
 ```
 
-El resultado queda en **`salida/conciliacion_2026-11.xlsx`**. El Excel ya generado también está en el repositorio.
+Se corre desde la carpeta del proyecto. El resultado queda en **`salida/conciliacion_2026-11.xlsx`**. El Excel ya generado también está en el repositorio.
 
 **Comprobantes escaneados (opcional).** De los 66 archivos de comprobantes, 7 son imágenes: 6 PDF escaneados y 1 foto. No tienen texto, así que para leerlos hace falta IA con visión (D11). La IA se usa si hay una clave de la API de Claude en una variable de entorno:
 
@@ -101,7 +103,7 @@ Los datos tienen errores y casos difíciles a propósito. Estos son los que dete
 | Seguridad Integral FA 23516: el libro dice $ 1.736.775,51 y el comprobante $ 1.376.775,51 (dígitos invertidos) | 🔴 No coincide, y se sugiere corregir el libro. El banco pagó el importe del comprobante |
 | Laboratorio Calidad Austral FA 2744: CUIT mal tipeado en el libro | 🔴 No coincide; el CUIT correcto sale del comprobante y del padrón |
 | Química del Plata FB 7535: es una Factura B (no discrimina IVA), pero el libro computó $ 165.095,23 de IVA | 🔴 No coincide: crédito fiscal mal tomado |
-| Alquileres Ind. Oeste FA 21242: registrada dos veces | 🔴 Registro duplicado, y se indica qué fila borrar |
+| Alquileres Ind. Oeste FA 21242: registrada dos veces | 🔴 No coincide: registro duplicado, y se indica qué fila borrar |
 | Envases Litoral FA 12605: el comprobante tiene una percepción de IIBB de $ 21.762,40 que el libro no registró | 🔴 No coincide. Esto además explica el pago del 09/12, que no cerraba contra el libro |
 | Transportes del Litoral FA 19672: el libro tiene mal el punto de venta (0003 en vez de 0002) | 🔴 No coincide |
 | Telecomunicaciones Pampa FA 11530: sin CUIT en el libro | 🔴 No coincide; el CUIT sale del comprobante |
@@ -129,7 +131,7 @@ Los datos tienen errores y casos difíciles a propósito. Estos son los que dete
 
 ## Decisiones
 
-Cada decisión tiene un ID que el código y los documentos citan. Por eso **los IDs no se renumeran**. Los que faltan (D16, D17, D22, D29) se fusionaron en otras partes de este documento.
+Cada decisión tiene un ID que el código y los documentos citan. Por eso **los IDs no se renumeran**. Los que faltan se fusionaron: D16 y D17 (forma de trabajo) en "Uso de IA para programar", D22 en D02 y D29 en "Qué se encontró en los datos".
 
 ### Datos
 
@@ -140,7 +142,7 @@ Cada decisión tiene un ID que el código y los documentos citan. Por eso **los 
 El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se informa como "🟡 Pagada después del cierre" y en la columna "Pagos de diciembre".
 *Por qué:* el cierre es al 30/11, pero el contador necesita saber qué deuda ya se pagó, para no pagarla dos veces.
 
-**D15. La carpeta de datos, el mes, la tolerancia, los nombres de archivo y el modelo de IA se configuran** en `application.yml` o con argumentos. Nada de eso está fijo en el código.
+**D15. La carpeta de datos, el mes, la tolerancia, los nombres de archivo y el modelo de IA se configuran** en `application.yml` o con argumentos. Nada de eso está fijo en el código de la aplicación (los tests usan un atajo con los valores del enunciado).
 *Por qué:* el mismo programa sirve para el cierre del mes siguiente.
 
 **D23. `data/` está incluido en el repositorio.**
@@ -165,12 +167,12 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 
 **D08. Orquestador determinístico: es código, no IA.** Llama a las skills siempre en el mismo orden.
 *Por qué:*
-- Con los mismos datos sale siempre el mismo Excel, y un cierre contable no puede dar distinto en cada corrida.
+- Con los mismos datos sale siempre el mismo resultado (solo cambia la fecha de generación), y un cierre contable no puede dar distinto en cada corrida.
 - No se gastan tokens en decidir un orden que ya se conoce.
 
 *Descartado:* un LLM que elige qué skill llamar. Es más "agéntico", pero impredecible y caro para un flujo fijo.
 
-**D09. Una skill es una clase Java con un contrato común:** la interfaz `Skill<E, S>`, con un único método `S ejecutar(E entrada)`.
+**D09. Una skill es una clase Java con un contrato común:** la interfaz `Skill<E, S>`, con `S ejecutar(E entrada)` y `nombre()` (el de su carpeta en `skills/`).
 *Por qué:* cada skill se puede testear sola y reemplazar sin tocar el resto.
 *Aclaración:* "skill" también se usa para archivos que una IA lee y ejecuta. Acá es código, porque lo contable tiene que ser exacto (D04). D10 cubre la otra mitad.
 
@@ -184,7 +186,7 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 **D14. Proceso batch, sin interfaz web: la interfaz del contador es el Excel.**
 *Por qué:* el enunciado pide un comando y un Excel. Una web suma riesgo sin sumar a lo que se evalúa.
 
-**D19. Catálogo de reglas con ID (R00 a R99) y trazabilidad de punta a punta.** Cada regla está en `docs/06-REGLAS-DE-CONCILIACION.md`, en el código (`// Regla R05`), en el nombre de su test y en el Detalle del Excel. Dos reglas lo sostienen:
+**D19. Catálogo de reglas con ID (R00 a R99) y trazabilidad de punta a punta.** Cada regla está en `docs/06-REGLAS-DE-CONCILIACION.md`, en el código (`// Regla R05`) y en el Detalle del Excel, y los tests de cada caso llevan en el nombre la regla que prueban. Dos reglas lo sostienen:
 - **R01 (dos direcciones):** se busca del libro al comprobante y del comprobante al libro, y de la factura al banco y del banco a la factura. Así aparecen las compras sin registrar y los pagos sin factura.
 - **R99 (red de seguridad):** lo que no se reconoce con certeza va a revisión. Un caso imprevisto nunca se concilia mal.
 
@@ -214,7 +216,7 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 
 ### Resultado para el contador
 
-**D12. El sistema resuelve lo seguro y explica lo dudoso; nunca adivina.** Los casos dudosos van a "Para revisar", con la columna "Dónde está el problema" ("Libro vs. comprobante" o "Banco") y una sugerencia. El contador elige "Aceptar la sugerencia", "Rechazar" u "Otra" y deja un comentario.
+**D12. El sistema resuelve lo seguro y explica lo dudoso; nunca adivina.** Los casos dudosos van a "Para revisar", con la columna "Dónde está el problema" ("Libro vs. comprobante", "Banco" o "Retención") y una sugerencia. El contador elige "Aceptar la sugerencia", "Rechazar" u "Otra" y deja un comentario.
 *Por qué:* automatizar no es sacar al contador del medio. Es ahorrarle el trabajo repetitivo y señalarle con precisión lo que necesita su criterio.
 
 **D13. Dos estados por factura, uno por cada pregunta del enunciado,** en la misma fila: "¿Coincide con el comprobante?" y "¿Está pagada?".
@@ -252,7 +254,7 @@ El estado al 30/11 usa solo pagos hasta el 30/11. Lo que se pagó después se in
 
 ## Calidad: cómo se controla que el resultado sea correcto
 
-- **Tests con los datos reales:** 110 tests JUnit. Los casos que se verificaron a mano al estudiar los datos (C01 a C23, en `docs/03-DATOS.md`) son tests, y cada test lleva en el nombre la regla que prueba.
+- **Tests con los datos reales:** 111 tests JUnit. Cada caso que se verificó a mano al estudiar los datos (C01 a C23, en `docs/03-DATOS.md`) es un test, y su nombre lleva el caso y la regla que prueba (por ejemplo `C01_R05_pagoNetoDeRetenciones_Ferreteria`).
 - **Controles cruzados en cada corrida:**
   - la suma de lo leído del libro tiene que dar el TOTAL que trae el propio libro;
   - el saldo de las 2 cuentas del banco, recalculado movimiento por movimiento, tiene que coincidir al centavo con el informado.
@@ -304,4 +306,5 @@ Cualquier persona o agente puede seguir el proyecto sin depender de esta convers
 - **Escaneos con IA:** probar contra la API real (D28).
 - **Recordar las decisiones del contador:** que la próxima corrida lea lo que se eligió en "Para revisar" y no vuelva a preguntar lo mismo.
 - **Cotización del euro:** no está en los datos, así que la factura en EUR no se puede verificar.
+- **Código:** `MotorDePagos` (unas 600 líneas) se podría dividir por estrategia de asignación, y los estados de la hoja "Pagos del banco" podrían ser un `enum` como los de "Facturas".
 - **Conectores reales** (export del sistema contable, API del banco, mail de proveedores): solo cambiarían las skills `leer-*` (D20).

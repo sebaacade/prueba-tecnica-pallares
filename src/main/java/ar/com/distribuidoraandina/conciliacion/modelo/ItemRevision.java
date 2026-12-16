@@ -10,4 +10,6 @@ public record ItemRevision(String tema, String proveedor, String quePasa, String
 	public static final String LIBRO_VS_COMPROBANTE = "Libro vs. comprobante";
 	/** El problema está en un movimiento del banco (pregunta 2). */
 	public static final String BANCO = "Banco";
+	/** El problema está en una retención: cálculo o asignación (R06, R07). */
+	public static final String RETENCION = "Retención";
 }

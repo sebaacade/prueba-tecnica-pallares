@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -97,7 +98,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		catch (IOException e) {
 			throw new UncheckedIOException("No se pudo escribir el Excel " + archivo, e);
 		}
-		log.info("generar-excel: {}", archivo.toAbsolutePath());
+		log.info("generar-excel: {} casos para revisar; {}", entrada.compras().paraRevisar().size() + entrada.pagos().paraRevisar().size(), archivo.toAbsolutePath());
 		return archivo;
 	}
 
@@ -111,16 +112,16 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		BigDecimal pagadoDespues = sumar(cuentas.stream().map(CuentaCorriente::pagadoMesSiguiente).toList());
 		int fila = 0;
 		texto(hoja.createRow(fila++), 0, "Conciliación de compras y pagos: " + mes(periodo) + " " + periodo.getYear(), e.titulo);
-		texto(hoja.createRow(fila++), 0, "Generado el " + LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")), e.normal);
+		texto(hoja.createRow(fila++), 0, "Generado el " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), e.normal);
 		fila++;
 		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
 		texto(hoja.createRow(fila++), 0, "• \"Por proveedor\": el saldo con cada proveedor. \"Facturas\": si cada factura coincide con su comprobante y si está pagada. \"Pagos del banco\": a qué factura corresponde cada pago.", e.normal);
-		texto(hoja.createRow(fila++), 0, "• Colores: ✅ bien · 🟡 bien, con una aclaración · 🟠 pagada en parte · 🔴 hay que revisar · ⚫ falta el comprobante.", e.normal);
+		texto(hoja.createRow(fila++), 0, "• Colores: ✅ bien · 🟡 bien, con una aclaración · 🟠 pagada en parte · 🔴 hay que revisar · ⚫ falta el comprobante · ⬜ todavía sin pagar o sin aplicar · — no corresponde.", e.normal);
 		texto(hoja.createRow(fila++), 0, "• Lo que el sistema no pudo resolver con certeza está en \"Para revisar\": ahí se elige la decisión. Cada explicación cita su regla (R05, R10…).", e.normal);
 		fila++;
 		fila = renglon(hoja, fila, "Saldo con proveedores al " + cierre, deudaAlCierre, e.normal, e.pesos);
 		fila = renglon(hoja, fila, "Pagos posteriores al cierre (hasta el " + siguiente + ")", pagadoDespues, e.normal, e.pesos);
-		fila = renglon(hoja, fila, "Saldo con proveedores al " + siguiente, deudaAlCierre.subtract(pagadoDespues), e.negrita, e.pesosNegrita);
+		fila = renglon(hoja, fila, "Pendiente de pago al " + siguiente + " (del saldo al " + cierre + ")", deudaAlCierre.subtract(pagadoDespues), e.negrita, e.pesosNegrita);
 		Row casosFila = hoja.createRow(fila++);
 		texto(casosFila, 0, "Casos para revisar (hoja \"Para revisar\")", e.negrita);
 		casosFila.createCell(1).setCellValue(casos);
@@ -146,7 +147,7 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		String cierre = dia(periodo.atEndOfMonth());
 		String siguiente = dia(periodo.plusMonths(1).atEndOfMonth());
 		encabezado(hoja, e, "Proveedor", "Saldo al " + inicio, "Compras de " + mes(periodo), "Pagos de " + mes(periodo),
-				"Retenciones", "Saldo al " + cierre, "Pagos de " + mes(periodo.plusMonths(1)), "Saldo al " + siguiente);
+				"Retenciones", "Saldo al " + cierre, "Pagos de " + mes(periodo.plusMonths(1)), "Pendiente al " + siguiente);
 		int fila = 1;
 		for (CuentaCorriente c : cuentas) {
 			Row r = hoja.createRow(fila++);
@@ -170,7 +171,8 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		pesos(total, 7, sumar(cuentas.stream().map(CuentaCorriente::deudaAlMesSiguiente).toList()), e.pesosNegrita);
 		Row nota = hoja.createRow(fila + 2);
 		texto(nota, 0, "Saldo = lo que la empresa le debe al proveedor. Saldo al " + cierre + " = saldo al " + inicio
-				+ " + compras − pagos − retenciones. Un saldo negativo es a favor de la empresa (se pagó de más).", e.normal);
+				+ " + compras − pagos − retenciones. Pendiente al " + siguiente + " = saldo al " + cierre + " − pagos de " + mes(periodo.plusMonths(1))
+				+ " (no incluye compras de " + mes(periodo.plusMonths(1)) + "). Un saldo negativo es a favor de la empresa (se pagó de más).", e.normal);
 		anchos(hoja, 38, 18, 20, 20, 15, 18, 20, 18);
 		terminar(hoja, 8, fila - 1);
 	}

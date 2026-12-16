@@ -44,7 +44,7 @@ Los tests están en `src/test/java/...` con la misma estructura: un test por ski
 
 ## Qué es cada pieza
 
-- **Skill:** una clase que implementa `Skill<E, S>`, con un único método `S ejecutar(E entrada)`, y está anotada con `@Component`. Hace una sola cosa. Tiene su test y su `skills/<nombre>/SKILL.md` (D09, D10).
+- **Skill:** una clase que implementa `Skill<E, S>`, con `S ejecutar(E entrada)` y `nombre()`, y está anotada con `@Component`. Hace una sola cosa. Tiene su test y su `skills/<nombre>/SKILL.md` (D09, D10).
 - **Orquestador:** recibe las skills por inyección de dependencias (Spring las crea y se las pasa) y las llama en orden. Se puede desactivar con `conciliacion.ejecutar=false`: lo usan los tests que levantan Spring, para no correr todo el proceso.
 - **`SKILL.md`:** el contrato de la skill. En `leer-comprobante-escaneado` es además el prompt que se envía a la IA.
 
@@ -62,7 +62,7 @@ Cada factura tiene **dos estados**, uno por cada pregunta del enunciado.
 | 🔴 No está en el libro | Hay comprobante pero no hay registro (R21) |
 | ⚫ Falta el comprobante | No hay archivo, o es ilegible o un escaneo sin leer (R20) |
 | — No se registra | Remito, copia o comprobante a nombre de otra empresa |
-| — Saldo de octubre | Saldo pendiente del mes anterior: su comprobante no se pide |
+| — Saldo de octubre | Saldo pendiente del mes anterior: su comprobante no se pide. No es un valor del `enum`: lo escribe el Excel, con el nombre del mes |
 
 **¿Está pagada?** (pregunta 2, al cierre; `EstadoPago`)
 
@@ -81,11 +81,11 @@ Cada factura tiene **dos estados**, uno por cada pregunta del enunciado.
 
 | Hoja | Columnas |
 |---|---|
-| **Resumen** | Cómo leer el Excel · saldo con proveedores al cierre · pagos posteriores · saldo al final del extracto · casos para revisar · conteo de cada estado |
-| **Por proveedor** | Proveedor · Saldo al inicio · Compras del mes · Pagos del mes · Retenciones · Saldo al cierre · Pagos del mes siguiente · Saldo final. Con una fila de TOTAL. Las fechas y los meses de los encabezados se calculan a partir del mes que se cierra |
+| **Resumen** | Cómo leer el Excel · saldo con proveedores al cierre · pagos posteriores · pendiente de pago al final del mes siguiente · casos para revisar · conteo de cada estado |
+| **Por proveedor** | Proveedor · Saldo al inicio · Compras del mes · Pagos del mes · Retenciones · Saldo al cierre · Pagos del mes siguiente · Pendiente al final del mes siguiente (no incluye compras de ese mes). Con una fila de TOTAL. Las fechas y los meses de los encabezados se calculan a partir del mes que se cierra |
 | **Facturas** | Fecha · Proveedor · Factura · Importe · ¿Coincide con el comprobante? · ¿Está pagada? · Detalle |
 | **Pagos del banco** | Fecha · Cómo aparece en el banco · Importe · Proveedor · Paga la factura · Estado · Detalle |
-| **Para revisar** | N° · Dónde está el problema (Libro vs. comprobante / Banco) · Proveedor · Qué pasa · Qué sugiere el sistema · Decisión (lista desplegable) · Comentario |
+| **Para revisar** | N° · Dónde está el problema (Libro vs. comprobante / Banco / Retención) · Proveedor · Qué pasa · Qué sugiere el sistema · Decisión (lista desplegable) · Comentario |
 
 Formato:
 - encabezado fijo, filtros y anchos ajustados;

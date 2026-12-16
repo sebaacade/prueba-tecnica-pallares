@@ -33,13 +33,14 @@ import ar.com.distribuidoraandina.conciliacion.modelo.Proveedor;
 import ar.com.distribuidoraandina.conciliacion.modelo.ResultadoPagos;
 import ar.com.distribuidoraandina.conciliacion.modelo.Retencion;
 import ar.com.distribuidoraandina.conciliacion.modelo.Origen;
+import ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado;
 import ar.com.distribuidoraandina.conciliacion.modelo.SaldoAnterior;
 import ar.com.distribuidoraandina.conciliacion.modelo.TipoMovimiento;
 
 /**
  * Cruza pagos del banco, retenciones y notas de crédito contra las facturas (pregunta 2).
  *
- * <p>Estrategia, de la más segura a la menos segura (docs/historial/A10):
+ * <p>Estrategia, de la más segura a la menos segura (contrato en skills/conciliar-pagos/SKILL.md):
  * referencia de factura en el banco → monto exacto de una o varias facturas del proveedor →
  * total mal tipeado → pago duplicado → pago parcial → "Para revisar". Ante la duda, nunca se adivina (R99).
  */
@@ -60,7 +61,7 @@ public class MotorDePagos {
 	private final BigDecimal tolerancia;
 	private final LocalDate cierre;
 	private final List<Deuda> deudas = new ArrayList<>();
-	private final List<ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado> pagos = new ArrayList<>();
+	private final List<PagoConciliado> pagos = new ArrayList<>();
 	private final List<PagoSuelto> pagosSueltos = new ArrayList<>();
 	private final List<ItemRevision> revisar = new ArrayList<>();
 
@@ -174,8 +175,8 @@ public class MotorDePagos {
 		String nombre = proveedor.map(Proveedor::razonSocial).orElse(r.razonSocial());
 		// Regla R06
 		BigDecimal esperado = r.baseImponible().multiply(r.alicuota()).divide(new BigDecimal(100), 2, RoundingMode.HALF_UP);
-		if (esperado.subtract(r.importe()).abs().compareTo(new BigDecimal("0.01")) > 0) {
-			revisar.add(new ItemRevision("Retención", nombre,
+		if (esperado.subtract(r.importe()).abs().compareTo(DIFERENCIA_CHICA) > 0) {
+			revisar.add(new ItemRevision(ItemRevision.RETENCION, nombre,
 					"Retención " + r.certificado() + ": " + pesos(r.baseImponible()) + " × " + r.alicuota() + " % da " + pesos(esperado)
 							+ ", pero se retuvo " + pesos(r.importe()) + " (R06)",
 					"Revisar el certificado de retención"));
@@ -195,7 +196,7 @@ public class MotorDePagos {
 			}
 		}
 		if (factura.isEmpty()) {
-			revisar.add(new ItemRevision("Retención", nombre,
+			revisar.add(new ItemRevision(ItemRevision.RETENCION, nombre,
 					"La retención " + r.certificado() + " de " + pesos(r.importe()) + " (" + dia(r.fecha()) + ") no se puede asignar a una factura",
 					"Indicar a qué factura corresponde"));
 			return;
@@ -420,7 +421,7 @@ public class MotorDePagos {
 					"¿Descuento acordado o error? Si es un descuento, pedir la nota de crédito"));
 		}
 		else {
-			pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "✅ Pago parcial", "queda saldo (R09)"));
+			pagos.add(pago(m, proveedor.razonSocial(), f.etiqueta(), "🟠 Pago parcial", "queda saldo (R09)"));
 		}
 	}
 
@@ -498,9 +499,9 @@ public class MotorDePagos {
 		return deudas.stream().map(Deuda::etiqueta).collect(Collectors.joining(", "));
 	}
 
-	private static ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado pago(MovimientoBanco m, String proveedor,
+	private static PagoConciliado pago(MovimientoBanco m, String proveedor,
 			String paga, String estado, String detalle) {
-		return new ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado(m, proveedor, paga, estado, detalle);
+		return new PagoConciliado(m, proveedor, paga, estado, detalle);
 	}
 
 	// ---------------------------------------------------------------- resultados

@@ -20,7 +20,7 @@ La prueba técnica de Estudio Pallares: automatizar la **conciliación de compra
 2. **No inventes datos** ni completes valores faltantes: marcalos como faltantes.
 3. **Nunca subas API keys ni credenciales.** Van en variables de entorno. El `.gitignore` ya excluye `.env`.
 4. **Verificá con un script cada afirmación sobre los datos** antes de documentarla o de programar sobre ella. Si algo no está verificado, decilo.
-5. **Toda regla de conciliación tiene su ID** (R00 a R99, en `docs/06-REGLAS-DE-CONCILIACION.md`) y se cita en el código, en el nombre del test y en el Detalle del Excel. Si agregás o cambiás una regla, actualizá los cuatro lugares en el mismo commit.
+5. **Toda regla de conciliación tiene su ID** (R00 a R99, en `docs/06-REGLAS-DE-CONCILIACION.md`) y se cita en el código, en el Detalle del Excel y en el nombre de los tests que la prueban. Si agregás o cambiás una regla, actualizá todos esos lugares en el mismo commit.
 6. **Toda decisión nueva va a `DECISIONES.md`**, con su porqué y lo descartado. Los IDs (D01, R05…) nunca se renumeran, porque el código los cita.
 7. **Si cambia el contrato de una skill, actualizá su `skills/<nombre>/SKILL.md`.** Un test falla si a una skill le falta el suyo.
 8. **La documentación tiene que decir lo mismo que el código.** Si cambiás un estado, una columna del Excel o una regla, buscá dónde está documentado (`grep`) y actualizalo.

@@ -86,7 +86,7 @@ data/
 
 ### Hoja "Cuenta Corriente ARS" (~2.960 filas, 01/11 al 31/12)
 - Encabezado en la fila 7, después de 6 filas de datos del banco. Primera fila de datos: "SALDO ANTERIOR".
-- **La enorme mayoría son créditos (cobranzas a clientes)**, que no interesan. Los pagos a proveedores son unos ~70 débitos.
+- **La enorme mayoría son créditos (cobranzas a clientes)**, que no interesan. Los pagos a proveedores son unos 85 débitos.
 - **Encabezados repetidos** en el medio (cambio de página) y filas **"SALDO TRANSPORTADO"** → ignorar.
 - **Filas partidas**: el concepto sigue en la fila de abajo, sin fecha ni importes (por ejemplo, "TRANSF RECIBIDA INDUMENTARIA URBAN" + fila siguiente "A SA CUIT 30758014961"). Hay que unirlas a la fila anterior.
 
