@@ -39,7 +39,7 @@ import ar.com.distribuidoraandina.conciliacion.modelo.TipoMovimiento;
 /**
  * Cruza pagos del banco, retenciones y notas de crédito contra las facturas (pregunta 2).
  *
- * <p>Estrategia, de la más segura a la menos segura (docs/actividades/A10):
+ * <p>Estrategia, de la más segura a la menos segura (docs/historial/A10):
  * referencia de factura en el banco → monto exacto de una o varias facturas del proveedor →
  * total mal tipeado → pago duplicado → pago parcial → "Para revisar". Ante la duda, nunca se adivina (R99).
  */

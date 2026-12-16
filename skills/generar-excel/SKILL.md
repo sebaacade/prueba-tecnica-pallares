@@ -7,11 +7,11 @@
 **Devuelve:** la ruta del archivo generado.
 
 **Las 5 hojas:**
-1. **Resumen**: cómo leer el Excel, cuánto se debe al cierre y al mes siguiente, cuántos casos hay para revisar y el conteo de estados.
-2. **Por proveedor** (pregunta 2): la cuenta corriente de cada proveedor, con una fila de total.
-3. **Facturas** (pregunta 1 y estado de pago): una fila por factura, con "¿Coincide con el comprobante?", "¿Está pagada?" y el detalle.
-4. **Pagos del banco**: cada débito a proveedores y qué factura paga (dirección inversa, R01).
-5. **Para revisar**: la lista de tareas del contador, con una lista desplegable para la decisión.
+1. **Resumen**: cómo leer el Excel, el saldo con proveedores al cierre y al final del extracto, cuántos casos hay para revisar y el conteo de estados.
+2. **Por proveedor**: la cuenta corriente de cada proveedor (saldo al inicio + compras − pagos − retenciones = saldo al cierre, y los pagos posteriores), con una fila de total. Las fechas de los encabezados se calculan a partir del mes.
+3. **Facturas**: una fila por factura, con "¿Coincide con el comprobante?", "¿Está pagada?" y el detalle.
+4. **Pagos del banco**: cada pago a proveedores y qué factura paga (R01).
+5. **Para revisar**: los casos que decide el contador, con "Dónde está el problema" (Libro vs. comprobante / Banco), la sugerencia y una lista desplegable para la decisión (D12).
 
 **Reglas que aplica:**
 - Color solo en las columnas de estado. Encabezado fijo y filtros. Montos como números con formato `$`, para que se puedan sumar.

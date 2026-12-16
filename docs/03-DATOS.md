@@ -1,7 +1,8 @@
 # 03: Los datos y sus trampas
 
-> Relevamiento hecho el 2026-12-15 (actividad A01). Los casos de la sección "Casos verificados" se comprobaron con un script.
-> Lo marcado **(a investigar)** todavía NO está explicado.
+> Estudio de los datos de entrada, hecho **antes de programar**: qué trae cada archivo, en qué formato y qué errores o casos difíciles tiene. Todo lo que dice este documento se comprobó con un script.
+> Sirve para entender por qué el código hace lo que hace, y para modificarlo sin romper nada: los casos de la sección 6 son tests automáticos.
+> La sección 7 agrega lo que apareció después, al leer los comprobantes uno por uno.
 
 ## Inventario
 
@@ -67,14 +68,14 @@ data/
 
 | Tipo | Cantidad | Cómo se lee |
 |---|---|---|
-| PDF con texto | 58 | PDFBox (sin IA) |
+| PDF con texto | 58 | PDFBox, sin IA. Uno de ellos trae 2 facturas, así que salen 59 comprobantes |
 | PDF escaneado, sin texto (`scan_*.pdf`) | 6 | IA con visión (D11) |
 | Foto JPG torcida (`IMG_20261125_112339.jpg`) | 1 | IA con visión (D11). Es Agencia Lumen FA 0001-00013361 |
-| **PDF roto** (`Factura A 0004-00022981.pdf`, termina a la mitad) | 1 | No se puede leer → "Sin comprobante legible" |
+| **PDF roto** (`Factura A 0004-00022981.pdf`, termina a la mitad) | 1 | No se puede leer → "⚫ Falta el comprobante" |
 
 **Trampas:**
 - **Los nombres de archivo no son confiables.** `papelera_del_sur_FA_dic.pdf` en realidad es una factura de **Transportes del Litoral** (FA 0001-00001328). → **Identificar siempre por el contenido** (CUIT + número), nunca por el nombre del archivo.
-- **Formatos de PDF distintos**: el formato AFIP estándar ("Punto de Venta… Comp. Nro…") y otros simples ("FACTURA A Nº 00001-00012396", montos sin separador de miles).
+- **3 formatos de PDF distintos**: el estándar de AFIP ("Punto de Venta… Comp. Nro…"), uno simple ("FACTURA A Nº 00001-00012396", fecha "2026/11/05") y uno moderno ("FACT. (A) N° A-0005-00016795", fecha "17-Nov-2026", montos en formato inglés). Los tres están en `LectorDeFactura` y cubiertos por tests.
 - **Multipágina** con "Transporte" (subtotal que pasa a la hoja siguiente): Ferretería 0004-00016662 tiene 9 hojas. **El total está solo en la última.**
 - **Comprobante sin registro en el libro**: `limpieza_total_11-2026.pdf` (FA 0001-00015880, 151.181,03, 30/11), que además está pagado en el banco el 14/12.
 - Nubesoft FA 18283 trae **su propio tipo de cambio** (1.449,03), distinto del BNA.
@@ -126,9 +127,9 @@ data/
 
 ---
 
-## 6. Casos verificados (sirven como tests)
+## 6. Casos verificados
 
-Todos se comprobaron con un script. "Pagado" se refiere al débito en la cuenta en pesos (ARS), salvo que se indique otra cosa.
+Cada caso se comprobó a mano con un script y después se convirtió en un **test automático** (`ConciliarPagosSkillTest`, con el ID del caso en el nombre del test: `C01_R05_pagoNetoDeRetenciones_Ferreteria`). Si un cambio en el código rompe alguno de estos resultados, el test falla. "Pagado" se refiere al débito en la cuenta en pesos (ARS), salvo que se indique otra cosa.
 
 | # | Caso | Cuenta | Tipo de trampa |
 |---|---|---|---|
@@ -155,3 +156,22 @@ Todos se comprobaron con un script. "Pagado" se refiere al débito en la cuenta 
 | C21 | Transportes del Litoral FA 0003-00019672 | Factura 952.400,66, pagado 952.400,00 (12/11) | Diferencia de centavos |
 | C22 | Alquileres FA 0003-00021242 | Pagado **una** vez (560.046,06, 09/12), registrado **dos** veces | Duplicado en el libro, no en el pago |
 | C23 | Nubesoft ×2 | Pagadas en USD desde la Caja de Ahorro USD (16/11) | Pago en otra cuenta y otra moneda |
+
+---
+
+## 7. Lo que apareció al leer los comprobantes
+
+Estos casos no se veían en el libro ni en el banco: aparecieron al leer los PDF uno por uno. El resumen para el evaluador está en `../DECISIONES.md` § Qué se encontró en los datos.
+
+| Caso | Qué pasa |
+|---|---|
+| Envases Litoral FA 0003-00012605 | El comprobante tiene una percepción de IIBB de 21.762,40 que el libro no registró. El total real (1.075.062,59) es el que se pagó el 09/12 |
+| Telecomunicaciones Pampa FA 0003-00001597 | Factura de **diciembre** que está en la carpeta. Explica el pago del 16/12 (409.623,71) |
+| Agencia Lumen FA 0002-00002674 | Está a nombre de **otra empresa** (Distribuidora Andes, CUIT 30-50193653-3) |
+| `FIR_23502.pdf` | Es un **remito** de Ferretería, no una factura |
+| `transportes_andinos_nov.pdf` | Trae **2 facturas** en el mismo archivo |
+| `papelera_factura.pdf` | Es una **copia** de la FA 0004-00016291 de Papelera del Sur, que ya está en otro archivo. Se cuenta una sola vez |
+| Servicios Informáticos FA 0001-00008951 | **El comprobante no suma**: neto + IVA = 1.062.920,91, pero el total impreso es 1.063.020,91. Se pagó 1.062.920,91: el pago es el correcto y el error es del proveedor |
+| Transportes del Litoral FA 19672 | El libro dice punto de venta 0003 y el comprobante 0002 |
+| Catering FA 5345 | 2 centavos de diferencia con el libro (redondeo) |
+

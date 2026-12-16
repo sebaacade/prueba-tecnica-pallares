@@ -27,7 +27,9 @@
 | **Ley 25413** | Impuesto a los débitos y créditos bancarios | "IMP. LEY 25413" |
 | **TC BNA vendedor** | Tipo de cambio del Banco Nación al que se vende la divisa | Hoja "Cotizaciones" |
 | **Pago a cuenta** | Pago parcial anticipado de una factura | Papelera Oct 7917: 645.013,50 |
-| **Cuenta corriente del proveedor** | La cuenta de cuánto le debemos: lo que debíamos + lo que nos facturó − lo que le pagamos = lo que le debemos | Hoja "Por proveedor" |
+| **Saldo con un proveedor** | Lo que la empresa le debe. Si es negativo, es a favor de la empresa (se le pagó de más) | Columna "Saldo al 30/11" |
+| **Cuenta corriente del proveedor** | La cuenta del saldo: saldo al inicio + compras − pagos − retenciones = saldo al cierre | Hoja "Por proveedor" |
+| **Remito** | Documento que acompaña la entrega de mercadería. No es una factura y no va al libro IVA | `FIR_23502.pdf` |
 | **Débito / crédito bancario** | Débito = plata que **sale** de nuestra cuenta (pagos). Crédito = plata que **entra** (cobros de nuestros clientes) | Los pagos a proveedores son débitos |
 | **Proveedor** | La empresa que le **vende** a Distribuidora Andina y le manda facturas. Nosotros le pagamos | Ferretería Industrial Rosario |
 | **Cierre de mes** | Dejar el mes contable terminado: todo registrado, conciliado y explicado | Noviembre 2026 |
@@ -41,9 +43,11 @@
 | **Determinístico** | Mismos datos de entrada → mismo resultado, siempre | El orquestador (D08) |
 | **Batch (por lotes)** | Programa que se ejecuta, procesa todo y termina | Este sistema |
 | **Inyección de dependencias** | Spring crea los objetos y se los pasa a quien los necesita, en vez de que cada clase haga `new` | El orquestador recibe las skills en el constructor |
-| **Mock** | Objeto falso para tests, que devuelve datos fijos | Una skill de IA falsa que no llama a la API |
 | **Structured output** | Pedirle a la IA que responda sí o sí con un JSON de forma fija | Los campos de una factura escaneada |
-| **OCR** | Reconocer texto en una imagen | Alternativa descartada en D11 |
+| **OCR** | Reconocer texto en una imagen. Puede confundir caracteres | Alternativa descartada en D11 |
+| **PDFBox** | Librería de Apache que extrae el texto que un PDF ya tiene guardado. No es OCR: no adivina caracteres | `LeerComprobantesSkill` |
+| **API key** | Contraseña para usar un servicio pago desde un programa. Nunca se sube al repositorio | `ANTHROPIC_API_KEY` |
+| **`enum` / `record`** | En Java: un `enum` es un conjunto fijo de valores (los estados); un `record` es una clase inmutable para datos | `EstadoPago`, `FacturaLibro` |
 | **Docs as code** | Documentación que vive con el código y se controla con tests | `SkillsDocumentadasTest` (D10) |
 | **Maven Wrapper (`mvnw`)** | Script que descarga Maven solo; permite compilar sin tenerlo instalado | `./mvnw spring-boot:run` |
 | **Trazabilidad** | Poder seguir algo de punta a punta: fila del Excel → regla → código → test | "(R05)" en el Detalle |

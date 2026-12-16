@@ -49,7 +49,7 @@
 			<version>${pdfbox.version}</version>
 		</dependency>
 
-		<!-- Tests: JUnit 5, AssertJ y Mockito -->
+		<!-- Tests: JUnit 5 y AssertJ (vienen en spring-boot-starter-test) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>

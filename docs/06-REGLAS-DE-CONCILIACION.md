@@ -34,9 +34,9 @@
 | **R19** | Un comprobante se registra **una sola vez**. | ✅ | 🔴 Registro duplicado | Alquileres FA 21242, dos veces |
 | **R20** | Todo registro del libro tiene su comprobante legible. | ✅ | ⚫ Falta el comprobante / ilegible | `Factura A 0004-00022981.pdf` está roto |
 | **R21** | Todo comprobante recibido está en el libro (R01, dirección inversa). | ✅ | 🔴 No está en el libro | Limpieza Total FA 15880 |
-| **R22** | El comprobante corresponde al período (noviembre). | ✅ | 🟡 Coincide, con aclaración: "es de octubre" | Mant. Edilicio FA 1719 (28/10) |
+| **R22** | El comprobante corresponde al período que se cierra. | ✅ | 🟡 Coincide, con aclaración: "es de octubre, no de noviembre" | Mant. Edilicio FA 1719 (28/10) |
 | **R16** | **Moneda extranjera**: el tipo de cambio usado es el BNA vendedor del día (o del día hábil anterior) o el que indica la factura. Si no hay cotización disponible, no se puede verificar. | ✅ / 🟡 con aclaración | 🔴 si el TC no corresponde | Instrumental Europeo (EUR): sin cotización → 🟡 "TC no verificable" |
-| **R23** | Los datos leídos por IA (escaneos) se aceptan solo si pasan R04 y R17, y neto + IVA = total. | ✅ | 🔴 No coincide: "lectura automática dudosa" | Los 7 escaneos |
+| **R23** | Lo que lee la IA de un escaneo se acepta solo si vino completo y neto + IVA + otros = total. Después se compara con el libro como cualquier comprobante (R04, R17), y el Detalle aclara que lo leyó la IA. | 🟡 Coincide, con aclaración | ⚫ Falta el comprobante (queda para revisión manual) | Los 7 escaneos |
 
 ## Pregunta 2: pagos
 
@@ -51,8 +51,8 @@
 | **R11** | **Cheque sin destinatario**: se asigna por monto exacto solo si hay **una única** factura pendiente con ese monto. | 🟡 "confirmar: el cheque no dice a quién" | R99 | Cheque 16/11 1.878.460,85 → Distrib. Eléctrica FA 15563 |
 | **R12** | **Transferencia rechazada**: el débito y su devolución se cancelan entre sí; no cuentan como pago. | (se ignoran ambos) | — | Telecom 30/11, devuelta el 01/12 |
 | **R13** | **Pago duplicado**: un pago que coincide con una factura **ya cancelada** del mismo proveedor. | — | 🔴 Revisar pago: "probable duplicado" | Mant. Edilicio: 1.482.310,55 el 15/12 y el 21/12 |
-| **R14** | **Corte al 30/11**: el estado al cierre usa solo pagos hasta el 30/11. Los de diciembre se informan aparte. | 🟡 Pagada en diciembre | ⬜ Sin pagar | Transportes Andinos 17671: pagada el 01/12 |
-| **R15** | **Saldos de octubre**: los pagos de noviembre se buscan contra facturas de noviembre **y** contra saldos de octubre (Total − Pagado a cuenta). | según R05/R09 | | Ferretería: pagos del 03/11 y 10/11 cancelan octubre |
+| **R14** | **Corte al cierre (30/11)**: el estado al cierre usa solo pagos hasta el 30/11. Los posteriores se informan aparte (D06). | 🟡 Pagada después del cierre | ⬜ Sin pagar | Transportes Andinos 17671: pagada el 01/12 |
+| **R15** | **Saldos del mes anterior**: los pagos se buscan contra las facturas del mes **y** contra los saldos pendientes del mes anterior (Total − Pagado a cuenta). | según R05/R09 | | Ferretería: pagos del 03/11 y 10/11 cancelan octubre |
 | **R24** | **Pagos en otra moneda**: se concilian en esa moneda, contra la cuenta en esa moneda. | ✅ | R99 | Nubesoft: USD 1.785,96 y 1.461,68 desde la Caja de Ahorro USD |
 | **R25** | **Débito a proveedor sin factura**: todo débito identificado como pago a proveedor tiene que terminar asignado a alguna factura (R01, dirección inversa). | ✅ | 🔴 "Pago sin factura" | CUIT 30628599205, 17/11, 696.406 |
 | **R26** | Los débitos que **no son pagos a proveedores** (impuestos, comisiones, sueldos, plazo fijo, servicios) se excluyen y se cuentan en el log, sin mostrarse en el Excel. | | | "IMP. LEY 25413", "PAGO HABERES" |

@@ -17,6 +17,7 @@ import ar.com.distribuidoraandina.conciliacion.modelo.NumeroComprobante;
 import ar.com.distribuidoraandina.conciliacion.modelo.PagoConciliado;
 import ar.com.distribuidoraandina.conciliacion.modelo.ResultadoPagos;
 import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerBancoSkill;
+import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerComprobantesSkill;
 import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerLibroSkill;
 import ar.com.distribuidoraandina.conciliacion.skill.lectura.LeerRetencionesSkill;
 
@@ -41,6 +42,26 @@ class ConciliarPagosSkillTest {
 		FacturaPagos f = factura("FERRETER", "0001-00013556");
 		assertThat(f.estado()).isEqualTo(EstadoPago.PAGADA);
 		assertThat(f.detalle()).contains("retención Ganancias $ 23.338,59", "(R05)");
+	}
+
+	@Test
+	void C02_R05_pagoNetoDeRetenciones_Combustibles() {
+		FacturaPagos f = factura("COMBUSTIBLES", "0002-00022007");
+		assertThat(f.estado()).isEqualTo(EstadoPago.PAGADA);
+		assertThat(pago("1800317.50").paga()).contains("00002-00022007");
+	}
+
+	@Test
+	void C04_R05_R14_retencionesYPagoDespuesDelCierre_Maderera() {
+		FacturaPagos f = factura("MADERERA", "0003-00010676");
+		assertThat(f.estado()).isEqualTo(EstadoPago.PAGADA_DESPUES_DEL_CIERRE);
+		assertThat(f.saldoAlMesSiguiente()).isEqualByComparingTo("0");
+		assertThat(pago("2926709.89").paga()).contains("00003-00010676");
+	}
+
+	@Test
+	void C08_R08_unPagoParaTresFacturas_TransportesAndinos() {
+		assertThat(pago("2289716.58").paga()).contains("00011285", "00006079", "00020220");
 	}
 
 	@Test
@@ -157,6 +178,21 @@ class ConciliarPagosSkillTest {
 	@Test
 	void R01_todoPagoAProveedorTerminaAsignadoOEnParaRevisar() {
 		assertThat(resultado.pagos()).allMatch(p -> !p.paga().isEmpty() || p.estado().startsWith("🔴") || p.estado().startsWith("—"));
+	}
+
+	@Test
+	void C16_R21_pagoDeUnComprobanteQueNoEstaEnElLibro_LimpiezaTotal() {
+		// Este caso necesita los comprobantes: conciliar-compras le pasa a conciliar-pagos los que no están en el libro.
+		var p = new ConciliacionProperties(Path.of("data"), Path.of("salida"), "2026-11", BigDecimal.ONE, "30-63380612-9");
+		var libro = new LeerLibroSkill(p).ejecutar(p.libro());
+		var comprobantes = new LeerComprobantesSkill().ejecutar(p.comprobantes());
+		var compras = new ConciliarComprasSkill(p).ejecutar(new ConciliarComprasSkill.Entrada(libro, comprobantes));
+		var completo = new ConciliarPagosSkill(p).ejecutar(new ConciliarPagosSkill.Entrada(libro,
+				new LeerBancoSkill(p).ejecutar(p.banco()), new LeerRetencionesSkill().ejecutar(p.retenciones()),
+				compras.paraConciliarPagos(), comprobantes.leidos()));
+		var limpieza = completo.pagos().stream().filter(x -> x.movimiento().importe().compareTo(new BigDecimal("151181.03")) == 0)
+				.findFirst().orElseThrow();
+		assertThat(limpieza.paga()).contains("00001-00015880");
 	}
 
 	private static FacturaPagos factura(String proveedor, String numero) {

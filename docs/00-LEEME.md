@@ -1,30 +1,33 @@
 # 00: Leeme primero
 
+Índice de la documentación. **Para evaluar la entrega alcanza con `../DECISIONES.md` y el Excel de `../salida/`.** Esta carpeta es para entender o modificar la solución en profundidad.
+
 ## Orden de lectura
 
-1. `../CLAUDE.md`: reglas críticas.
-2. `01-CONTEXTO.md`: qué hay que resolver y entregar.
-3. `../DECISIONES.md`: todo lo decidido y por qué (D01 a D24).
-4. `02-REGLAS.md`: cómo se trabaja.
-5. `03-DATOS.md`: los datos y sus trampas. **Clave antes de programar cualquier skill.**
-6. `06-REGLAS-DE-CONCILIACION.md`: qué verifica el sistema (R00 a R99). **Clave para las skills de conciliación.**
-7. `04-ARQUITECTURA.md`: cómo está armada la solución y cómo es el Excel.
-8. `actividades/README.md`: en qué estamos.
-9. `05-GLOSARIO.md`: cuando aparezca un término que no conocés.
-
-## Estado actual
-
-- **Fecha:** 2026-12-15. **Plazo de entrega:** hoy, antes de las 24:00.
-- **Hecho:** A01 (relevamiento de datos) y A02 (diseño y documentación). Revisión de seguridad del repo: limpio.
-- **Estado:** terminado y entregable. `./mvnw spring-boot:run` genera el Excel; 105 tests en verde. Pendiente opcional: probar la lectura de escaneos con una clave real (D28).
-
-## Preguntas abiertas
-
-| # | Pregunta | Estado |
+| # | Archivo | Para qué |
 |---|---|---|
-| P1 | Estados de factura | ✅ Resuelta → D13 |
-| P2 | Tolerancia de redondeo | ✅ Resuelta → D21 |
-| P3 | ¿`data/` va al repo? | ✅ Sí → D23 |
-| P4 | Repo propio y público en GitHub | ✅ https://github.com/sebaacade/prueba-tecnica-pallares (`origin`). El repo del enunciado quedó como remoto `enunciado` |
-| P5 | Versión de Java | ✅ Java 21 → D22 |
-| P6 | Movimientos sin explicar: CUIT 30628599205 (17/11, 696.406), cheque N° 18022617 (04/12, 258.676), Envases 09/12 (1.075.062,59), Telecom 16/12 (409.623,71) | ✅ Resuelto (D27): Envases y Telecom se explicaron con los comprobantes; los otros 2 van a "Para revisar" |
+| 1 | `../CLAUDE.md` | Si sos un agente de IA: reglas y mapa del proyecto |
+| 2 | `01-CONTEXTO.md` | Qué hay que resolver y entregar |
+| 3 | `../DECISIONES.md` | Cómo correrlo, qué se decidió y por qué, qué se encontró en los datos |
+| 4 | `03-DATOS.md` | Qué trae cada archivo de `data/` y sus casos difíciles. Clave antes de tocar una skill `leer-*` |
+| 5 | `06-REGLAS-DE-CONCILIACION.md` | Qué verifica el sistema (R00 a R99). Clave antes de tocar una skill `conciliar-*` |
+| 6 | `04-ARQUITECTURA.md` | Cómo está armado: skills, mapa del código, estados y el Excel |
+| 7 | `02-REGLAS.md` | Reglas técnicas para modificar el código |
+| 8 | `05-GLOSARIO.md` | Términos contables y técnicos |
+| — | `historial/` | Cómo se construyó, actividad por actividad (registro, no hace falta leerlo) |
+
+## Estado
+
+- **Terminado y entregado** el 2026-12-15. `./mvnw spring-boot:run` genera el Excel, y los tests (`./mvnw test`) están en verde.
+- **Pendiente:** probar la lectura de escaneos con una clave real de la API (D28).
+
+## Preguntas que surgieron durante el desarrollo
+
+| # | Pregunta | Respuesta |
+|---|---|---|
+| P1 | ¿Cuántos estados tiene una factura? | Dos, uno por pregunta (D13) |
+| P2 | ¿Desde cuánto una diferencia deja de ser redondeo? | $ 1 (D21) |
+| P3 | ¿`data/` va al repositorio? | Sí (D23) |
+| P4 | ¿Dónde se publica? | https://github.com/sebaacade/prueba-tecnica-pallares |
+| P5 | ¿Qué versión de Java? | Java 21 (D02) |
+| P6 | ¿Qué son los 4 pagos que no coinciden con ninguna factura? | 2 se explicaron con los comprobantes; los otros 2 van a "Para revisar" (D27) |

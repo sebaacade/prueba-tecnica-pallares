@@ -5,7 +5,7 @@
 **Recibe:** el libro, el extracto, las retenciones y los comprobantes que llegaron pero no están en el libro (también pueden estar pagados).
 
 **Devuelve:** `ResultadoPagos`:
-- el estado "¿Está pagada?" de cada factura de noviembre y cada saldo de octubre, con el detalle;
+- el estado "¿Está pagada?" de cada factura del mes y cada saldo del mes anterior, con el detalle;
 - cada pago del banco con las facturas que cancela;
 - la cuenta corriente de cada proveedor al cierre y al mes siguiente;
 - los casos "Para revisar".

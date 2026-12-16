@@ -114,13 +114,13 @@ public class GenerarExcelSkill implements Skill<GenerarExcelSkill.Entrada, Path>
 		texto(hoja.createRow(fila++), 0, "Generado el " + LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")), e.normal);
 		fila++;
 		texto(hoja.createRow(fila++), 0, "Cómo leer este Excel", e.subtitulo);
-		texto(hoja.createRow(fila++), 0, "• \"Por proveedor\": cuánto se le debe a cada uno. \"Facturas\": si cada factura coincide con su comprobante y si está pagada.", e.normal);
+		texto(hoja.createRow(fila++), 0, "• \"Por proveedor\": el saldo con cada proveedor. \"Facturas\": si cada factura coincide con su comprobante y si está pagada. \"Pagos del banco\": a qué factura corresponde cada pago.", e.normal);
 		texto(hoja.createRow(fila++), 0, "• Colores: ✅ bien · 🟡 bien, con una aclaración · 🟠 pagada en parte · 🔴 hay que revisar · ⚫ falta el comprobante.", e.normal);
 		texto(hoja.createRow(fila++), 0, "• Lo que el sistema no pudo resolver con certeza está en \"Para revisar\": ahí se elige la decisión. Cada explicación cita su regla (R05, R10…).", e.normal);
 		fila++;
-		fila = renglon(hoja, fila, "Le debíamos a proveedores al " + cierre, deudaAlCierre, e.normal, e.pesos);
-		fila = renglon(hoja, fila, "De eso, pagado hasta el " + siguiente, pagadoDespues, e.normal, e.pesos);
-		fila = renglon(hoja, fila, "Le debemos al " + siguiente, deudaAlCierre.subtract(pagadoDespues), e.negrita, e.pesosNegrita);
+		fila = renglon(hoja, fila, "Saldo con proveedores al " + cierre, deudaAlCierre, e.normal, e.pesos);
+		fila = renglon(hoja, fila, "Pagos posteriores al cierre (hasta el " + siguiente + ")", pagadoDespues, e.normal, e.pesos);
+		fila = renglon(hoja, fila, "Saldo con proveedores al " + siguiente, deudaAlCierre.subtract(pagadoDespues), e.negrita, e.pesosNegrita);
 		Row casosFila = hoja.createRow(fila++);
 		texto(casosFila, 0, "Casos para revisar (hoja \"Para revisar\")", e.negrita);
 		casosFila.createCell(1).setCellValue(casos);
