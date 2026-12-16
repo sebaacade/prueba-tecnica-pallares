@@ -27,4 +27,4 @@
 | P3 | ¿`data/` va al repo? | ✅ Sí → D23 |
 | P4 | Repo propio y público en GitHub | ✅ https://github.com/sebaacade/prueba-tecnica-pallares (`origin`). El repo del enunciado quedó como remoto `enunciado` |
 | P5 | Versión de Java | ✅ Java 21 → D22 |
-| P6 | Movimientos sin explicar: CUIT 30628599205 (17/11, 696.406), cheque N° 18022617 (04/12, 258.676), Envases 09/12 (1.075.062,59), Telecom 16/12 (409.623,71) | ⏳ Se investigan en A10. Si no se explican, van a "Para revisar" (R99) |
+| P6 | Movimientos sin explicar: CUIT 30628599205 (17/11, 696.406), cheque N° 18022617 (04/12, 258.676), Envases 09/12 (1.075.062,59), Telecom 16/12 (409.623,71) | ✅ Resuelto (D27): Envases y Telecom se explicaron con los comprobantes; los otros 2 van a "Para revisar" |
