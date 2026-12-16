@@ -11,7 +11,15 @@ Conciliación de compras y pagos de Distribuidora Andina S.A., cierre de noviemb
 
 ## Cómo correrlo
 
-Requisito: **Java 21** o superior. Maven no hace falta: viene el *wrapper* (`mvnw`). Desde la carpeta del proyecto:
+Requisito: **Java 21** o superior (se comprueba con `java -version`). Maven no hace falta: viene el *wrapper* (`mvnw`). Si no está Java, se instala con un comando:
+
+| Sistema | Instalar Java 21 |
+|---|---|
+| Windows | `winget install Microsoft.OpenJDK.21` |
+| macOS | `brew install openjdk@21` |
+| Ubuntu / Debian | `sudo apt install openjdk-21-jdk` |
+
+Desde la carpeta del proyecto:
 
 ```bash
 ./mvnw spring-boot:run          # en Windows (PowerShell): .\mvnw.cmd spring-boot:run
